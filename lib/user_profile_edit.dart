@@ -79,7 +79,7 @@ class _UserProfileEditPageState extends State<UserProfileEditPage> {
       });
 
       Response response = await Dio().put(
-        '$ondeURL/api/user/UpdateById',
+        '$bdeURL/api/user/UpdateById',
         data: formData,
         options: Options(
           headers: {
@@ -132,7 +132,7 @@ class _UserProfileEditPageState extends State<UserProfileEditPage> {
       // get info
       if (token.isEmpty) return null;
       Response response = await Dio().get(
-        '$ondeURL/api/user/ProfileMe',
+        '$bdeURL/api/user/ProfileMe',
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',

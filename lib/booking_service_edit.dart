@@ -899,7 +899,7 @@ class _BookingServiceEditPageState extends State<BookingServiceEditPage> {
   _callReadType() async {
     try {
       setState(() => _loadingDropdownType = true);
-      final String baseUrl = '$ondeURL';
+      final String baseUrl = '$bdeURL';
       dynamic response =
           await Dio().get('${baseUrl}/api/masterdata/book/slotType');
 
@@ -926,7 +926,7 @@ class _BookingServiceEditPageState extends State<BookingServiceEditPage> {
     try {
       setState(() => _loadingDropdownType = true);
       Response response =
-          await Dio().get('$ondeURL/api/masterdata/bookingcategories');
+          await Dio().get('$bdeURL/api/masterdata/bookingcategories');
 
       setState(() => _loadingDropdownType = false);
       setState(() {
@@ -1016,7 +1016,7 @@ class _BookingServiceEditPageState extends State<BookingServiceEditPage> {
       // logWTF('model');
       // // ignore: unused_local_variable
       var response = await Dio().put(
-        '$ondeURL/api/Booking/PostponeBooking',
+        '$bdeURL/api/Booking/PostponeBooking',
         data: data,
         options: Options(
           headers: {

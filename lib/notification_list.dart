@@ -32,7 +32,7 @@ class NotificationListPage extends StatefulWidget {
 class _NotificationListState extends State<NotificationListPage> {
   // Constants
   static const String API_URL =
-      'http://dcc.onde.go.th/dcc-api/api/Notify/me?take=10&onlyNotRead=false&IsPortal=true';
+      'http://dcc.bde.go.th/dcc-api/api/Notify/me?take=10&onlyNotRead=false&IsPortal=true';
 
   final List<String> cateNoti = [
     'ทั้งหมด',
@@ -704,7 +704,7 @@ class _NotificationListState extends State<NotificationListPage> {
     var data;
     var dio = Dio();
     var response = await dio.request(
-      '$ondeURL/api/notify/read/${model['id']}',
+      '$bdeURL/api/notify/read/${model['id']}',
       options: Options(
         method: 'PUT',
         headers: headers,

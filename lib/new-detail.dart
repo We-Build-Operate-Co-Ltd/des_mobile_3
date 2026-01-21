@@ -273,7 +273,7 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
     dio.Response<dynamic> response;
     try {
       response = await dio.Dio().post(
-        'https://decms.dcc.onde.go.th/dcc-api/m/eventcalendar/gallery/read',
+        'https://decms.dcc.bde.go.th/dcc-api/m/eventcalendar/gallery/read',
         data: {'code': widget.model['code']},
       );
     } catch (ex) {

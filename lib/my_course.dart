@@ -104,6 +104,7 @@ class _MyCoursePageState extends State<MyCoursePage> {
     return InkWell(
       onTap: () async {
         print('_buildContant: ${param['course_Id']}');
+
         var loginData = await ManageStorage.readDynamic('loginData');
         var accessToken = await ManageStorage.read('accessToken');
 
@@ -112,7 +113,7 @@ class _MyCoursePageState extends State<MyCoursePage> {
           MaterialPageRoute(
             builder: (_) => WebViewInAppPage(
               url:
-                  'https://lms.dcc.onde.go.th/user/user/lesson_details/${param['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
+                  'https://lms.dcc.bde.go.th/user/user/lesson_details/${param['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
               title: param['course_Name'] ?? '',
             ),
           ),
@@ -472,7 +473,7 @@ class _MyCoursePageState extends State<MyCoursePage> {
       }
 
       var response = await dio.get(
-        '$ondeURL/api/Lms/GetEnrolledCourse?studentId=${profileMe['lmsUserId']}',
+        '$bdeURL/api/Lms/GetEnrolledCourse?studentId=${profileMe['lmsUserId']}',
         options: Options(headers: headers),
       );
 

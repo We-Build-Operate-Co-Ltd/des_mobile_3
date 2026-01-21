@@ -336,13 +336,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             var loginData = await ManageStorage.readDynamic('loginData');
             var accessToken = await ManageStorage.read('accessToken');
             logWTF(
-                'https://lms.dcc.onde.go.th/user/user/lesson_details/${widget.model['course_id']}?sso_key=${loginData['sub']}&access_token=${accessToken}');
+                'https://lms.dcc.bde.go.th/user/user/lesson_details/${widget.model['course_id']}?sso_key=${loginData['sub']}&access_token=${accessToken}');
             Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (_) => WebViewInAppPage(
                   url:
-                      'https://lms.dcc.onde.go.th/user/user/lesson_details/${widget.model['course_id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
+                      'https://lms.dcc.bde.go.th/user/user/lesson_details/${widget.model['course_id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
                   title: widget.model?['course_name'] ?? '',
                 ),
               ),
@@ -350,7 +350,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
             // launchUrl(
             //   Uri.parse(
-            //       'https://lms.dcc.onde.go.th/user/user/lesson_details/${widget.model['id']}'),
+            //       'https://lms.dcc.bde.go.th/user/user/lesson_details/${widget.model['id']}'),
             //   mode: LaunchMode.externalApplication,
             // );
           },

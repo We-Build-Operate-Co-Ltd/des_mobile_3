@@ -897,7 +897,7 @@ class _RegisterPageState extends State<RegisterPage> {
   Future<StatusDuplicate> _checkDuplicateEmail() async {
     try {
       Response<bool?> response = await Dio().get(
-        '$ondeURL/api/user/verify/duplicate/${txtEmail.text}',
+        '$bdeURL/api/user/verify/duplicate/${txtEmail.text}',
       );
       print(response.data);
       return response.data! ? StatusDuplicate.fail : StatusDuplicate.pass;

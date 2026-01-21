@@ -10,15 +10,15 @@ class PolicyWebPage extends StatefulWidget {
 }
 
 class _PolicyWebPageState extends State<PolicyWebPage> {
-  String faceScanUrl = "https://decms.dcc.onde.go.th/privacy-policy/";
+  String faceScanUrl = "https://decms.dcc.bde.go.th/privacy-policy/";
   @override
   Widget build(BuildContext context) {
     // if (widget.type == "checkIn") {
     //   faceScanUrl =
-    //       "https://uis.dcc.onde.go.th/staff/check-in?id=${widget.idCard}&start=1";
+    //       "https://uis.dcc.bde.go.th/staff/check-in?id=${widget.idCard}&start=1";
     // } else if (widget.type == "checkOut") {
     //   faceScanUrl =
-    //       "https://uis.dcc.onde.go.th/staff/check-out?id=${widget.idCard}&start=1";
+    //       "https://uis.dcc.bde.go.th/staff/check-out?id=${widget.idCard}&start=1";
     // }
     return Scaffold(body: InAppWebViewPage(scanFaceWeb: faceScanUrl));
   }

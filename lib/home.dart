@@ -84,7 +84,7 @@ class _HomePageState extends State<HomePage> {
   String? colorStorageValue;
 
   String _api_key = '19f072f9e4b14a19f72229719d2016d1';
-  String service = 'https://lms.dcc.onde.go.th/api/';
+  String service = 'https://lms.dcc.bde.go.th/api/';
 
   List<dynamic> _lmsCategoryList = [];
   String cateCourseSearch = '';
@@ -118,7 +118,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   _get_LmsCategory() async {
-    var response = await dio.get('${ondeURL}/api/Lms/GetCategory');
+    var response = await dio.get('${bdeURL}/api/Lms/GetCategory');
     setState(() {
       _lmsCategoryList.addAll(response.data['data']);
     });
@@ -1192,7 +1192,7 @@ class _HomePageState extends State<HomePage> {
   //                 child: MyApp.themeNotifier.value == ThemeModeThird.light
   //                     ? (model?['docs'] ?? '') != ''
   //                         ? Image.network(
-  //                             'https://lms.dcc.onde.go.th/uploads/course/${model?['docs']}',
+  //                             'https://lms.dcc.bde.go.th/uploads/course/${model?['docs']}',
   //                             height: 120,
   //                             width: double.infinity,
   //                             fit: BoxFit.cover,
@@ -1207,7 +1207,7 @@ class _HomePageState extends State<HomePage> {
   //                         colorFilter: ColorFilter.mode(
   //                             Colors.grey, BlendMode.saturation),
   //                         child: Image.network(
-  //                           'https://lms.dcc.onde.go.th/uploads/course/${model?['docs']}',
+  //                           'https://lms.dcc.bde.go.th/uploads/course/${model?['docs']}',
   //                           height: 120,
   //                           width: double.infinity,
   //                           fit: BoxFit.cover,
@@ -1471,6 +1471,9 @@ class _HomePageState extends State<HomePage> {
   void _callRead() async {
     fontStorageValue = await storage.read(key: 'switchSizeFont') ?? 'ปกติ';
     colorStorageValue = await storage.read(key: 'switchColor') ?? 'ปกติ';
+
+    await FirebaseMessaging.instance.requestPermission();
+
     FirebaseMessaging.instance.getToken().then((token) async {
       print('token: $token');
     });
@@ -1524,7 +1527,7 @@ class _HomePageState extends State<HomePage> {
   //   Response<dynamic> response;
   //   try {
   //     response = await dio.post(
-  //       'https://decms.dcc.onde.go.th/dcc-api/m/eventCalendar/read',
+  //       'https://decms.dcc.bde.go.th/dcc-api/m/eventCalendar/read',
   //       data: {
   //         "permission": "all",
   //       },
@@ -1697,7 +1700,7 @@ class _HomePageState extends State<HomePage> {
           MaterialPageRoute(
             builder: (_) => WebViewInAppPage(
               url:
-                  'https://lms.dcc.onde.go.th/user/user/lesson_details/${model['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
+                  'https://lms.dcc.bde.go.th/user/user/lesson_details/${model['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
               title: model?['course_Name'] ?? '',
             ),
           ),
@@ -1970,7 +1973,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/46",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/46",
             title: "DevCourse",
           ),
         ),
@@ -1980,7 +1983,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/13",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/13",
             title: "Digital Literacy",
           ),
         ),
@@ -1990,7 +1993,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/27",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/27",
             title: "DevCourse",
           ),
         ),
@@ -2001,7 +2004,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/6",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/6",
             title: "การเกษตรสมัยใหม่",
           ),
         ),
@@ -2012,7 +2015,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/5",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/5",
             title: "ธุรกิจชุมชน",
           ),
         ),
@@ -2023,7 +2026,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/7",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/7",
             title: "ดูแลผู้สูงอายุ",
           ),
         ),
@@ -2034,7 +2037,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/8",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/8",
             title: "ท่องเที่ยว",
           ),
         ),

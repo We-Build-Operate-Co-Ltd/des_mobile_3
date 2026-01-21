@@ -606,7 +606,7 @@ class _BookingServiceSearchResultPageState
 
   _callRead() async {
     var url = '';
-    
+
     if (widget.mode == '1') {
       url =
           'GetSearchCenterLocation?textSearch=${widget.search ?? ''}&chId=${widget.filter['provinceSelected'] == '0' ? '' : widget.filter['provinceSelected']}&assetType=${widget.filter['bookingType'] ?? ''}&amName=${widget.filter['districtTitleSelected'] ?? ''}';
@@ -619,11 +619,10 @@ class _BookingServiceSearchResultPageState
 
     try {
       print('=============url================>    url : $url');
-      Response response = await Dio().get('$ondeURL/api/DataManagement/$url');
+      Response response = await Dio().get('$bdeURL/api/DataManagement/$url');
       if (response.data != null && response.data['data'] != null) {
         setState(() {
           _filterModelCenter = response.data['data'];
-
         });
       }
       setState(() => _loadingBookingStatus = LoadingBookingStatus.success);

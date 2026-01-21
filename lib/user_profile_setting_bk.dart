@@ -168,7 +168,7 @@ class _UserProfileSettingBkPageState extends State<UserProfileSettingBkPage> {
             context,
             MaterialPageRoute(
               builder: (_) => WebViewInAppPage(
-                url: 'https://decms.dcc.onde.go.th/privacy-policy/pp.html',
+                url: 'https://decms.dcc.bde.go.th/privacy-policy/pp.html',
                 title: 'นโยบาย',
               ),
             ),

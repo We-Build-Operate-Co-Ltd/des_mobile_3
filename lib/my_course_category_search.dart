@@ -216,7 +216,7 @@ class _MyCourseCategorySearchPageState
 
   _callReadCouseCategory() async {
     var response = await Dio()
-        .get('$ondeURL/api/Lms/GetcoursewithCatId?catId=${widget.model['id']}');
+        .get('$bdeURL/api/Lms/GetcoursewithCatId?catId=${widget.model['id']}');
 
     setState(() {
       _modelCouseCategory = Future.value(response.data['course_Data']);

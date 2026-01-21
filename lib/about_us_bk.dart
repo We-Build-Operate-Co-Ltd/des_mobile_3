@@ -147,10 +147,10 @@ class _AboutUsBkPageState extends State<AboutUsBkPage> {
                     'ศูนย์ดิจิทัลชุมชน ศูนย์ราชการฯ',
                     'assets/images/facebook_about_us.png'),
                 SizedBox(height: 15),
-                rowContactInformation('อีเมล', 'dcc@onde.go.th',
+                rowContactInformation('อีเมล', 'dcc@bde.go.th',
                     'assets/images/email_about_us.png'),
                 SizedBox(height: 15),
-                rowContactInformation('เว็บไซต์', 'dcc.onde.go.th/home',
+                rowContactInformation('เว็บไซต์', 'dcc.bde.go.th/home',
                     'assets/images/website_about_us.png'),
                 SizedBox(height: 25),
                 ClipRRect(

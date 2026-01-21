@@ -27,7 +27,7 @@ class _FindJobPageState extends State<FindJobPage> {
     {
       "linkUrl": "https://th.jobsdb.com/",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/JobsDB_Logo.53d4d001.png",
+          "https://dcc.bde.go.th/_next/static/media/JobsDB_Logo.53d4d001.png",
       "jobpositionName": "JobsDB",
       "employername": "",
       "education": "",
@@ -36,7 +36,7 @@ class _FindJobPageState extends State<FindJobPage> {
       "linkUrl":
           "https://www.jobthai.com/%E0%B8%AB%E0%B8%B2%E0%B8%87%E0%B8%B2%E0%B8%99",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/jobthai_Logo.c2c1c0bd.png",
+          "https://dcc.bde.go.th/_next/static/media/jobthai_Logo.c2c1c0bd.png",
       "jobpositionName": "JobThai",
       "employername": "",
       "education": "",
@@ -44,7 +44,7 @@ class _FindJobPageState extends State<FindJobPage> {
     {
       "linkUrl": "https://www.jobtopgun.com/th",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/jobtopgun_logo.bdeb9332.jpeg",
+          "https://dcc.bde.go.th/_next/static/media/jobtopgun_logo.bdeb9332.jpeg",
       "jobpositionName": "jobTopGun",
       "employername": "",
       "education": "",
@@ -52,7 +52,7 @@ class _FindJobPageState extends State<FindJobPage> {
     {
       "linkUrl": "https://xn--72c5abh2bf8icw0m9d.doe.go.th/",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/meeworktum.bbf8173b.png",
+          "https://dcc.bde.go.th/_next/static/media/meeworktum.bbf8173b.png",
       "jobpositionName": "ไทยมีงานทำ",
       "employername": "",
       "education": "",
@@ -60,7 +60,7 @@ class _FindJobPageState extends State<FindJobPage> {
     {
       "linkUrl": "https://www.jobbkk.com/",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/jobbkk.a2bf93d8.png",
+          "https://dcc.bde.go.th/_next/static/media/jobbkk.a2bf93d8.png",
       "jobpositionName": "JobBKK",
       "employername": "",
       "education": "",
@@ -68,7 +68,7 @@ class _FindJobPageState extends State<FindJobPage> {
     {
       "linkUrl": "https://www.jobmyway.com/",
       "imageUrl":
-          "https://dcc.onde.go.th/_next/static/media/jobmyway.21a72ad5.png",
+          "https://dcc.bde.go.th/_next/static/media/jobmyway.21a72ad5.png",
       "jobpositionName": "JobMyWay",
       "employername": "",
       "education": "",
@@ -2222,12 +2222,12 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callRead() async {
     Dio dio = new Dio();
-    var response = await dio.get('$ondeURL/api/Job/GetSearchJob?search=');
+    var response = await dio.get('$bdeURL/api/Job/GetSearchJob?search=');
 
     var responseExternal =
-        await dio.get('$ondeURL/api/Job/GetJobSearchExternal?search=');
+        await dio.get('$bdeURL/api/Job/GetJobSearchExternal?search=');
 
-    var responseResume = await dio.get('$ondeURL/api/Resume/resumes?keyword=');
+    var responseResume = await dio.get('$bdeURL/api/Resume/resumes?keyword=');
     setState(() {
       _model = response.data['data'];
       _modelExternal = responseExternal.data;
@@ -2239,7 +2239,7 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callReadJobType() async {
     Dio dio = new Dio();
-    var response = await dio.get('$ondeURL/api/masterdata/jobcategory');
+    var response = await dio.get('$bdeURL/api/masterdata/jobcategory');
 
     setState(() {
       _modelType = [
@@ -2254,7 +2254,7 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callReadChangwat() async {
     Dio dio = new Dio();
-    var response = await dio.get('$ondeURL/api/masterdata/changwat');
+    var response = await dio.get('$bdeURL/api/masterdata/changwat');
 
     setState(() {
       _modelChangwat = [
@@ -2271,7 +2271,7 @@ class _FindJobPageState extends State<FindJobPage> {
     var accessToken = await ManageStorage.read('accessToken') ?? '';
     Dio dio = new Dio();
     var response = await dio.post(
-      '$ondeURL/api/masterdata/amphoe',
+      '$bdeURL/api/masterdata/amphoe',
       data: {
         "filters": [value]
       },
@@ -2306,7 +2306,7 @@ class _FindJobPageState extends State<FindJobPage> {
     var accessToken = await ManageStorage.read('accessToken') ?? '';
     Dio dio = new Dio();
     var response = await dio.post(
-      '$ondeURL/api/masterdata/amphoe',
+      '$bdeURL/api/masterdata/amphoe',
       data: {
         "filters": [value]
       },
@@ -2344,19 +2344,19 @@ class _FindJobPageState extends State<FindJobPage> {
     try {
       if (index == 0) {
         var response =
-            await dio.get('$ondeURL/api/Job/GetSearchJob?CatId=$param');
+            await dio.get('$bdeURL/api/Job/GetSearchJob?CatId=$param');
         setState(() {
           _model = response.data['data'];
         });
       } else if (index == 1) {
-        var response = await dio
-            .get('$ondeURL/api/Job/GetJobSearchExternal?search=$param');
+        var response =
+            await dio.get('$bdeURL/api/Job/GetJobSearchExternal?search=$param');
         setState(() {
           _modelExternal = response.data;
         });
       } else if (index == 2) {
         var response =
-            await dio.get('$ondeURL/api/Resume/resumes?keyword=$param');
+            await dio.get('$bdeURL/api/Resume/resumes?keyword=$param');
         setState(() {
           _modelResume = response.data['data'];
         });
@@ -2372,7 +2372,7 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callCategoryRead() async {
     Dio dio = new Dio();
-    var response = await dio.get('$ondeURL/api/masterdata/jobcategory');
+    var response = await dio.get('$bdeURL/api/masterdata/jobcategory');
 
     setState(() {
       _categoryModel = response.data;
@@ -2383,7 +2383,7 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callCategorySalary() async {
     Dio dio = Dio();
-    var response = await dio.get('$ondeURL/api/Job/GetJobSalaryMS');
+    var response = await dio.get('$bdeURL/api/Job/GetJobSalaryMS');
 
     // print('---------_callCategorySalary------------${response.data}');
 
@@ -2408,7 +2408,7 @@ class _FindJobPageState extends State<FindJobPage> {
 
   _callCategorJobTypy() async {
     Dio dio = Dio();
-    var response = await dio.get('$ondeURL/api/Job/GetJobTypeMS');
+    var response = await dio.get('$bdeURL/api/Job/GetJobTypeMS');
 
     // print('---------_callCategorJobTypy------------${response.data}');
 
@@ -2452,7 +2452,7 @@ class _FindJobPageState extends State<FindJobPage> {
     Dio dio = new Dio();
     if (_typeSelected == 0 && _typeSelected2 == 0) {
       var response = await dio.get(
-          '$ondeURL/api/Job/GetSearchJob?${(_searchController.text) == "" ? 'search=' : 'search=${_searchController.text}'}${_typeRefNo == 0 ? '' : '&catId=$_typeRefNo'}${_changwatRefNo == 0 ? '' : '&provinceId=$_changwatRefNo'}${_amphoeRefNo == 0 ? '' : '&amphoeId=$_amphoeRefNo'} ${_selectedJobType.isEmpty ? '' : '&_selectedJobType=$_selectedJobType.join(",")'}  ${_selectedSalaty.isEmpty ? '' : '&_selectedSalaty=$_selectedSalaty.join(",")'}');
+          '$bdeURL/api/Job/GetSearchJob?${(_searchController.text) == "" ? 'search=' : 'search=${_searchController.text}'}${_typeRefNo == 0 ? '' : '&catId=$_typeRefNo'}${_changwatRefNo == 0 ? '' : '&provinceId=$_changwatRefNo'}${_amphoeRefNo == 0 ? '' : '&amphoeId=$_amphoeRefNo'} ${_selectedJobType.isEmpty ? '' : '&_selectedJobType=$_selectedJobType.join(",")'}  ${_selectedSalaty.isEmpty ? '' : '&_selectedSalaty=$_selectedSalaty.join(",")'}');
 
       setState(() {
         _model = response.data['data'];
@@ -2461,10 +2461,10 @@ class _FindJobPageState extends State<FindJobPage> {
       print('--------------------1121---------- ${_changwatRefLabel}-');
 
       var response = await dio.get(
-          '$ondeURL/api/Job/GetJobSearchExternal?${(_searchController.text) == "" ? 'searchText=' : 'searchText=${_searchController.text}'}${(_changwatRefLabel == '') ? '' : '&province=${_changwatRefLabel}'}${(_amphoeReLabel == '') ? '' : '&district=${_amphoeReLabel}'}');
+          '$bdeURL/api/Job/GetJobSearchExternal?${(_searchController.text) == "" ? 'searchText=' : 'searchText=${_searchController.text}'}${(_changwatRefLabel == '') ? '' : '&province=${_changwatRefLabel}'}${(_amphoeReLabel == '') ? '' : '&district=${_amphoeReLabel}'}');
 
       print(
-          '---------------------------> ${'$ondeURL/api/Job/GetJobSearchExternal?${(_searchController.text) == "" ? 'searchText=' : 'searchText=${_searchController.text}'}${(_changwatRefLabel == '') ? '' : '&province=${_changwatRefLabel}'}${(_amphoeReLabel == '') ? '' : '&district=${_amphoeReLabel}'}'}');
+          '---------------------------> ${'$bdeURL/api/Job/GetJobSearchExternal?${(_searchController.text) == "" ? 'searchText=' : 'searchText=${_searchController.text}'}${(_changwatRefLabel == '') ? '' : '&province=${_changwatRefLabel}'}${(_amphoeReLabel == '') ? '' : '&district=${_amphoeReLabel}'}'}');
 
       setState(() {
         _modelExternal = response.data;
@@ -2474,7 +2474,7 @@ class _FindJobPageState extends State<FindJobPage> {
       });
     } else if (_typeSelected == 2) {
       var response = await dio.get(
-          '$ondeURL/api/Resume/resumes?${(_searchResumeController.text) == "" ? 'keyword=' : 'keyword=${_searchResumeController.text}'}${_typeRefNoResume == 0 ? '' : '&catId=$_typeRefNoResume'}${_changwatRefNoResume == 0 ? '' : '&provinceId=$_changwatRefNoResume'}${_amphoeRefNoResume == 0 ? '' : '&amphoeId=$_amphoeRefNoResume'}');
+          '$bdeURL/api/Resume/resumes?${(_searchResumeController.text) == "" ? 'keyword=' : 'keyword=${_searchResumeController.text}'}${_typeRefNoResume == 0 ? '' : '&catId=$_typeRefNoResume'}${_changwatRefNoResume == 0 ? '' : '&provinceId=$_changwatRefNoResume'}${_amphoeRefNoResume == 0 ? '' : '&amphoeId=$_amphoeRefNoResume'}');
 
       setState(() {
         _modelResume = response.data['data'];

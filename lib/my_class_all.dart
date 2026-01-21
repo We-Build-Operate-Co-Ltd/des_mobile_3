@@ -188,7 +188,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
 
   _callReadCouseEternal() async {
     //คอร์สภายนอก
-    var response = await Dio().get('$ondeURL/api/Lms/GetCouseExternal');
+    var response = await Dio().get('$bdeURL/api/Lms/GetCouseExternal');
 
     setState(() {
       _modelCouseEternal = Future.value(response.data);
@@ -197,7 +197,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
   }
 
   _callReadDSDCouse() async {
-    var response = await Dio().get('$ondeURL/api/Lms/GetDSDCourse');
+    var response = await Dio().get('$bdeURL/api/Lms/GetDSDCourse');
 
     setState(() {
       _modelDSDCouse = Future.value(response.data);
@@ -213,7 +213,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
   }
 
   _get_LmsCategory() async {
-    var response = await dio.get('${ondeURL}/api/Lms/GetCategory');
+    var response = await dio.get('${bdeURL}/api/Lms/GetCategory');
     setState(() {
       _lmsCategoryList.addAll(response.data['data']);
     });
@@ -783,7 +783,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
           MaterialPageRoute(
             builder: (_) => WebViewInAppPage(
               url:
-                  'https://lms.dcc.onde.go.th/user/user/lesson_details/${model['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
+                  'https://lms.dcc.bde.go.th/user/user/lesson_details/${model['course_Id']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
               title: model?['course_Name'] ?? '',
             ),
           ),
@@ -1387,7 +1387,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
         ),
         Flexible(
           child: Text(
-            'ระบบส่งเสริม Re-skill',
+            'ระบบส่งเสริม Re-skill ',
             style: TextStyle(
               fontSize: 20,
               fontFamily: 'Kanit',

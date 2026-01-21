@@ -80,7 +80,7 @@ class _HomePageState extends State<HomePage> {
   String? colorStorageValue;
 
   String _api_key = '19f072f9e4b14a19f72229719d2016d1';
-  String service = 'https://lms.dcc.onde.go.th/api/';
+  String service = 'https://lms.dcc.bde.go.th/api/';
 
   @override
   void initState() {
@@ -840,7 +840,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: (model?['docs'] ?? '') != ''
                     ? Image.network(
-                        'https://lms.dcc.onde.go.th/uploads/course/' +
+                        'https://lms.dcc.bde.go.th/uploads/course/' +
                             model?['docs'],
                         height: 120,
                         width: double.infinity,
@@ -1142,7 +1142,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/46",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/46",
             title: "DevCourse",
           ),
         ),
@@ -1152,7 +1152,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/13",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/13",
             title: "Digital Literacy",
           ),
         ),
@@ -1162,7 +1162,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/27",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/27",
             title: "DevCourse",
           ),
         ),
@@ -1173,7 +1173,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/6",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/6",
             title: "การเกษตรสมัยใหม่",
           ),
         ),
@@ -1184,7 +1184,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/5",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/5",
             title: "ธุรกิจชุมชน",
           ),
         ),
@@ -1195,7 +1195,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/7",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/7",
             title: "ดูแลผู้สูงอายุ",
           ),
         ),
@@ -1206,7 +1206,7 @@ class _HomePageState extends State<HomePage> {
         context,
         MaterialPageRoute(
           builder: (_) => WebViewInAppPage(
-            url: "https://dcc.onde.go.th/user/digitalskill/coursecategory/8",
+            url: "https://dcc.bde.go.th/user/digitalskill/coursecategory/8",
             title: "ท่องเที่ยว",
           ),
         ),

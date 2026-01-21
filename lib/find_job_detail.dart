@@ -685,7 +685,7 @@ class _FindJobDetailPageState extends State<FindJobDetailPage> {
   _callRead() async {
     Dio dio = new Dio();
     var response = await dio
-        .get('$ondeURL/api/Job/GetJobPost/${widget.model['jobapplicationno']}');
+        .get('$bdeURL/api/Job/GetJobPost/${widget.model['jobapplicationno']}');
 
     setState(() {
       _detailModel = response.data['data'];

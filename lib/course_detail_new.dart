@@ -217,7 +217,7 @@ class _CourseDetailNewPageState extends State<CourseDetailNewPage> {
                 MaterialPageRoute(
                   builder: (_) => WebViewInAppPage(
                     url: '${widget.model['url']}',
-                    // 'https://lms.dcc.onde.go.th/user/user/lesson_details/${widget.model['courseExtId']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
+                    // 'https://lms.dcc.bde.go.th/user/user/lesson_details/${widget.model['courseExtId']}?sso_key=${loginData['sub']}&access_token=${accessToken}',
                     title: widget.model?['subject'] ?? '',
                   ),
                 ),

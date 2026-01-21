@@ -248,7 +248,7 @@ class _CourseEternalPageState extends State<CourseEternalPage> {
   }
 
   _callReadCouseEternal() async {
-    var response = await Dio().get('$ondeURL/api/Lms/GetCouseExternal');
+    var response = await Dio().get('$bdeURL/api/Lms/GetCouseExternal');
 
     setState(() {
       _modelCouseEternal = Future.value(response.data);

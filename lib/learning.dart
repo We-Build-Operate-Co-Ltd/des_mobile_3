@@ -101,7 +101,7 @@ class _LearningPageState extends State<LearningPage> {
                 flex: 1,
                 child: (model?['docs'] ?? '') != ''
                     ? Image.network(
-                        'https://lms.dcc.onde.go.th/uploads/course/' +
+                        'https://lms.dcc.bde.go.th/uploads/course/' +
                             model['docs'],
                         height: 120,
                         width: 120,

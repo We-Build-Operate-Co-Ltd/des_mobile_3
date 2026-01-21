@@ -31,7 +31,7 @@ class _ChatBotNoiPageState extends State<ChatBotNoiPage> {
   String faceScanUrl = "";
   @override
   Widget build(BuildContext context) {
-    faceScanUrl = "https://decms.dcc.onde.go.th/botnoi/";
+    faceScanUrl = "https://decms.dcc.bde.go.th/botnoi/";
     return InAppWebViewPage(scanFaceWeb: faceScanUrl);
   }
 }
@@ -316,7 +316,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
         class="bn-customerchat"
         bot_id="65239937afe8b816d30878b6"
         theme_color="#2F9E79"
-        bot_logo="https://decms.dcc.onde.go.th/botnoi/mascot.png"
+        bot_logo="https://decms.dcc.bde.go.th/botnoi/mascot.png"
         bot_name="น้องตาโต"
         locale="th"
         logged_in_greeting="ยินดีต้อนรับ"
@@ -337,7 +337,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             if (d.getElementById(id)) return;
             js = d.createElement(s);
             js.id = id;
-            js.src = "https://console.dcc.onde.go.th/customerchat/index.js";
+            js.src = "https://console.dcc.bde.go.th/customerchat/index.js";
             js.onload = function() {
                 console.log('BotNoi script loaded successfully');
                 initBot();
@@ -398,7 +398,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       try {
         print('Attempting to get short token, attempt ${i + 1}');
         Response response = await Dio().get(
-          '$ondeURL/api/user/SaveUserToken',
+          '$bdeURL/api/user/SaveUserToken',
           options: Options(
             validateStatus: (_) => true,
             contentType: 'application/x-www-form-urlencoded',

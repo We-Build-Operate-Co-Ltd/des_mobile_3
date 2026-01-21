@@ -740,7 +740,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         return;
       }
       setState(() => _loadingSubmit = true);
-      final String baseUrl = 'https://dcc.onde.go.th/dcc-api';
+      final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
       var response = await Dio().put(
           '${baseUrl}/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}');
       setState(() => _loadingSubmit = false);
@@ -1855,7 +1855,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     try {
       setState(() => _loadingDropdownType = true);
       dynamic response =
-          await Dio().get('${ondeURL}/api/masterdata/book/slotType');
+          await Dio().get('${bdeURL}/api/masterdata/book/slotType');
 
       setState(() => _loadingDropdownType = false);
       setState(() {
@@ -1879,9 +1879,9 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
   _callReadBookingCategory() async {
     try {
       setState(() => _loadingDropdownType = true);
-      const ondeURL = 'https://dcc.onde.go.th/dcc-api';
+      const bdeURL = 'https://dcc.bde.go.th/dcc-api';
       var response =
-          await Dio().get('$ondeURL/api/masterdata/bookingcategories');
+          await Dio().get('$bdeURL/api/masterdata/bookingcategories');
 
       setState(() => _loadingDropdownType = false);
       setState(() {
@@ -2011,7 +2011,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
       // logWTF(data);
 
       var response = await Dio().post(
-        '$ondeURL/api/Booking/Booking/mobile',
+        '$bdeURL/api/Booking/Booking/mobile',
         data: data,
         options: Options(
           headers: {

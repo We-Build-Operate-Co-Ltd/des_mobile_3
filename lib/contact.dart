@@ -401,7 +401,7 @@ class _ContactPageState extends State<ContactPage> {
 
       var dio = Dio();
       var response = await dio.request(
-        'https://dcc.onde.go.th/dcc-api/api/DataManagement/GetCenterLocation?latitude=13.7981919&longitude=100.5602958',
+        'https://dcc.bde.go.th/dcc-api/api/DataManagement/GetCenterLocation?latitude=13.7981919&longitude=100.5602958',
         options: Options(
           method: 'GET',
         ),

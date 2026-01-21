@@ -747,9 +747,9 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
       }
       setState(() => _loadingSubmit = true);
       var accessToken = await ManageStorage.read('accessToken') ?? '';
-      // final String baseUrl = 'https://dcc.onde.go.th/dcc-api';
+      // final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
       Response response = await Dio().put(
-        '$ondeURL/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}',
+        '$bdeURL/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}',
         options: Options(
           headers: {
             'Authorization': 'Bearer $accessToken',
@@ -1613,7 +1613,7 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
   _callReadType() async {
     try {
       setState(() => _loadingDropdownType = true);
-      final String baseUrl = 'https://dcc.onde.go.th/dcc-api';
+      final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
       dynamic response =
           await Dio().get('${baseUrl}/api/masterdata/book/slotType');
 
@@ -1639,9 +1639,9 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
   _callReadBookingCategory() async {
     try {
       setState(() => _loadingDropdownType = true);
-      const ondeURL = 'https://dcc.onde.go.th/dcc-api';
+      const bdeURL = 'https://dcc.bde.go.th/dcc-api';
       Response response =
-          await Dio().get('$ondeURL/api/masterdata/bookingcategories');
+          await Dio().get('$bdeURL/api/masterdata/bookingcategories');
 
       setState(() => _loadingDropdownType = false);
       setState(() {

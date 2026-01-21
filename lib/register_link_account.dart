@@ -596,7 +596,7 @@ class _RegisterLinkAccountPageState extends State<RegisterLinkAccountPage> {
       // get info
       if (token.isEmpty) return null;
       Response response = await Dio().get(
-        '$ondeURL/api/user/ProfileMe',
+        '$bdeURL/api/user/ProfileMe',
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',

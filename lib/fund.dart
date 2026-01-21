@@ -1235,7 +1235,7 @@ class _FundPageState extends State<FundPage> {
   _callReadExternalLink() async {
     var dio = Dio();
     var response = await dio.request(
-      '$ondeURL/api/ExternalLink',
+      '$bdeURL/api/ExternalLink',
       options: Options(
         method: 'GET',
       ),
@@ -1266,7 +1266,7 @@ class _FundPageState extends State<FundPage> {
   _category() async {
     Dio dio = new Dio();
     var response =
-        await dio.get('$ondeURL/api/masterdata/announcement/category');
+        await dio.get('$bdeURL/api/masterdata/announcement/category');
 
     setState(() {
       _loadingWidget = true;
@@ -1289,7 +1289,7 @@ class _FundPageState extends State<FundPage> {
     });
 
     Dio dio = Dio();
-    var response = await dio.get('$ondeURL/api/InvestorAnnoucement/portal');
+    var response = await dio.get('$bdeURL/api/InvestorAnnoucement/portal');
 
     List<dynamic> data = response.data;
 

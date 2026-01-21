@@ -620,7 +620,7 @@ class _UserProfileBkPageState extends State<UserProfileBkPage> {
               borderRadius: BorderRadius.circular(10),
               child: (model?['docs'] ?? '') != ''
                   ? Image.network(
-                      'https://lms.dcc.onde.go.th/uploads/course/' +
+                      'https://lms.dcc.bde.go.th/uploads/course/' +
                           model['docs'],
                       fit: BoxFit.fill,
                       height: 95,
@@ -1038,7 +1038,7 @@ class _UserProfileBkPageState extends State<UserProfileBkPage> {
   //   FormData formData = new FormData.fromMap({"apikey": apiKeyLMS});
   //   // map['apikey'] = _api_key;
   //   try {
-  //     //https://lms.dcc.onde.go.th/api/api/recomend/003138ecf4ad3c45f1b903d72a860181
+  //     //https://lms.dcc.bde.go.th/api/api/recomend/003138ecf4ad3c45f1b903d72a860181
   //     //response = await dio.post('${service}api/popular_course', data: formData);
   //     response = await dio.post('$serverLMS/recommend_course', data: formData);
   //     // logWTF(response.data);

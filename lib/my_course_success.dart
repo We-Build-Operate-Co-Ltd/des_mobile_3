@@ -565,7 +565,7 @@ class _MyCourseSuccessPageState extends State<MyCourseSuccessPage> {
       print('---------->> ${profileMe['lmsUserId']} <<----------');
 
       var response = await dio.get(
-        '$ondeURL/api/Lms/GetCompleteCourse?studentId=${profileMe['lmsUserId']}',
+        '$bdeURL/api/Lms/GetCompleteCourse?studentId=${profileMe['lmsUserId']}',
         options: Options(headers: headers),
       );
 

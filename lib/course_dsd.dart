@@ -428,7 +428,7 @@ class _CourseDsdPageState extends State<CourseDsdPage> {
   }
 
   _callReadDSDCouse() async {
-    var response = await Dio().get('$ondeURL/api/Lms/GetDSDCourse');
+    var response = await Dio().get('$bdeURL/api/Lms/GetDSDCourse');
 
     setState(() {
       _tempModelDSDCouse = response.data;

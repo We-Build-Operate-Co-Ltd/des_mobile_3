@@ -1477,7 +1477,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
       String clientId = 'TVE4MVpwQWNrc0NxSzNLWXFQYjVmdGFTdFgxNVN3bU4';
       String client_secret =
           'cjhOVEpmdk03NUZydFlCU3B0bHhwb2t3SkhSbFZnWjJOQm9lMkx3Mg';
-      // String redirectUri = 'https://decms.dcc.onde.go.th/auth';
+      // String redirectUri = 'https://decms.dcc.bde.go.th/auth';
       String redirectUri = 'https://dlapp.we-builds.com/dcc-thaid';
       String base = 'https://imauth.bora.dopa.go.th/api/v2/oauth2/auth/';
       // Random string for state, '1' for login.
@@ -1517,7 +1517,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
 
       var formData = FormData.fromMap({
         "grant_type": "authorization_code",
-        // "redirect_uri": "https://decms.dcc.onde.go.th/auth",
+        // "redirect_uri": "https://decms.dcc.bde.go.th/auth",
         "redirect_uri": 'https://dlapp.we-builds.com/dcc-thaid',
         "code": _thiaDCode
       });
@@ -1538,6 +1538,10 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
 
       // Decode token to get user info
       Map<String, dynamic> idData = JwtDecoder.decode(res.data['id_token']);
+
+      print('################# ID Data #################');
+      print(idData);
+      
 
       // Prepare data for login instead of registration
       var _userData = {};
@@ -1750,7 +1754,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
       // get info
       if (token.isEmpty) return null;
       Response response = await Dio().get(
-        '$ondeURL/api/user/ProfileMe',
+        '$bdeURL/api/user/ProfileMe',
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',
@@ -2492,7 +2496,8 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
   void _callReadConfig() async {
     var response = await Dio().get(
         '$server/py-api/dcc/config/login_social/' + versionNumber.toString());
-
+    print('-------config login social------$response');
+    print(versionNumber.toString());
     setState(() {
       configLoginSocial = response;
     });

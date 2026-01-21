@@ -1439,7 +1439,7 @@ class _BookingServicePageState extends State<BookingServicePage>
 
                                   // check in
                                   await Dio().put(
-                                    '$ondeURL/api/Booking/UserCheckin',
+                                    '$bdeURL/api/Booking/UserCheckin',
                                     data: {
                                       "bookingNo": param['bookingno'],
                                       "status": "4"
@@ -1669,7 +1669,7 @@ class _BookingServicePageState extends State<BookingServicePage>
       String accessToken = await ManageStorage.read('accessToken');
 
       var response = await Dio().get(
-        '$ondeURL/api/ShowCenter',
+        '$bdeURL/api/ShowCenter',
         options: Options(
           headers: {
             'Authorization': 'Bearer $accessToken',
@@ -1700,7 +1700,7 @@ class _BookingServicePageState extends State<BookingServicePage>
       if (refresh) {
         var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
         var response = await Dio().get(
-          '$ondeURL/api/Booking/GetBooking/mobile/${profileMe['email']}',
+          '$bdeURL/api/Booking/GetBooking/mobile/${profileMe['email']}',
           options: Options(
             headers: {
               'Authorization': 'Bearer $accessToken',
@@ -1922,7 +1922,7 @@ class _BookingServicePageState extends State<BookingServicePage>
   _callReadProvince() async {
     try {
       Dio dio = Dio();
-      await dio.get('$ondeURL/api/masterdata/changwat').then((value) => {
+      await dio.get('$bdeURL/api/masterdata/changwat').then((value) => {
             setState(() {
               provinceList.addAll(value.data);
               districtList.clear();
@@ -1938,7 +1938,7 @@ class _BookingServicePageState extends State<BookingServicePage>
   _callReadDistrict() async {
     try {
       Dio dio = Dio();
-      await dio.post('$ondeURL/api/masterdata/amphoe', data: {
+      await dio.post('$bdeURL/api/masterdata/amphoe', data: {
         "filters": [filter['provinceSelected']]
       }).then((value) => {
             setState(() {

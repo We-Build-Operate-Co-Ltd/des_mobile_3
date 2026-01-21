@@ -124,14 +124,14 @@ class _AboutUsPageState extends State<AboutUsPage> {
                                       'assets/images/about_us_phone.png'),
                                   SizedBox(height: 15),
                                   // rowContactInformationSocial(
-                                  //     'www.dcc.onde.go.th', 'assets/images/about_us_web.png'),
+                                  //     'www.dcc.bde.go.th', 'assets/images/about_us_web.png'),
 
                                   rowContactInformationSocial(
-                                    title: 'www.dcc.onde.go.th',
+                                    title: 'www.dcc.bde.go.th',
                                     image: 'assets/images/about_us_web.png',
                                     onTap: () async {
                                       launchUrl(
-                                          Uri.parse('https://dcc.onde.go.th/'),
+                                          Uri.parse('https://dcc.bde.go.th/'),
                                           mode: LaunchMode.externalApplication);
                                     },
                                   ),
@@ -352,7 +352,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
             image: 'assets/images/about_us_yt.png'),
         _socialButton(
             onTap: () async {
-              launchUrl(Uri.parse('https://www.facebook.com/ONDE.GO.TH/'),
+              launchUrl(Uri.parse('https://www.facebook.com/bde.GO.TH/'),
                   mode: LaunchMode.externalApplication);
             },
             image: 'assets/images/about_us_fb.png'),
@@ -360,7 +360,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
             onTap: () async {
               final Uri emailUri = Uri(
                 scheme: 'mailto',
-                path: 'dcc-platform@onde.go.th',
+                path: 'dcc-platform@bde.go.th',
               );
               launchUrl(emailUri);
             },

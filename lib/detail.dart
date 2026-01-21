@@ -444,7 +444,7 @@ class _DetailPageState extends State<DetailPage> {
         ClipRRect(
           borderRadius: BorderRadius.circular(15),
           child: Image.network(
-            'https://lms.dcc.onde.go.th/uploads/course/${model?['docs'] ?? ''}',
+            'https://lms.dcc.bde.go.th/uploads/course/${model?['docs'] ?? ''}',
             // height: 30,
             width: 30,
             fit: BoxFit.cover,

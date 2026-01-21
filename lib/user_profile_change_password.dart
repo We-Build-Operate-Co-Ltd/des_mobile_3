@@ -584,7 +584,7 @@ class _UserProfileChangePasswordPageState
       setState(() => _loadingSubmit = true);
       // update password
       Response response = await Dio().post(
-        '$ondeURL/api/user/resetpassword',
+        '$bdeURL/api/user/resetpassword',
         data: {
           'email': profileMe['email'],
           'password': txtPasswordNew.text,

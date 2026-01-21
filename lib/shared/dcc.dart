@@ -9,7 +9,7 @@ class DCCProvider {
     try {
       var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
       var response = await Dio()
-          .get('$ondeURL/api/user/GetImageProfile/${profileMe['userid']}');
+          .get('$bdeURL/api/user/GetImageProfile/${profileMe['userid']}');
 
       return response.data ?? '';
       // setState(() {

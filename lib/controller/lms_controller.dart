@@ -31,7 +31,7 @@ class LMSController extends getLib.GetxController {
     FormData formData = new FormData.fromMap({"apikey": apiKeyLMS});
     // map['apikey'] = _api_key;
     try {
-      //https://lms.dcc.onde.go.th/api/api/recomend/003138ecf4ad3c45f1b903d72a860181
+      //https://lms.dcc.bde.go.th/api/api/recomend/003138ecf4ad3c45f1b903d72a860181
       //response = await dio.post('${service}api/popular_course', data: formData);
       final response = await dio.post(
         '$serverLMS/recomend/$apiKeyLMS',

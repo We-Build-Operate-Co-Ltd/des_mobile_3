@@ -424,7 +424,7 @@ class _ForgotPasswordNewPasswordPageState
       setState(() => _loadingSubmit = true);
       // update password
       Response response = await Dio().post(
-        '$ondeURL/api/user/resetpassword',
+        '$bdeURL/api/user/resetpassword',
         data: {
           'email': widget.email,
           'password': _passwordController.text,

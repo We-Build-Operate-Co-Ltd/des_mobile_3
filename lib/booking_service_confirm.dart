@@ -915,7 +915,7 @@ class _BookingServiceConfirmPageState extends State<BookingServiceConfirmPage> {
     try {
       setState(() => _loadingDropdownType = true);
       dynamic response = await Dio().get(
-        '$ondeURL/api/masterdata/book/slotType',
+        '$bdeURL/api/masterdata/book/slotType',
       );
 
       setState(() => _loadingDropdownType = false);
@@ -983,7 +983,7 @@ class _BookingServiceConfirmPageState extends State<BookingServiceConfirmPage> {
       logWTF(data);
 
       Response response = await Dio().post(
-        '$ondeURL/api/Booking/Booking/mobile',
+        '$bdeURL/api/Booking/Booking/mobile',
         data: data,
         options: Options(
           headers: {
@@ -1057,7 +1057,7 @@ class _BookingServiceConfirmPageState extends State<BookingServiceConfirmPage> {
 
       setState(() => _loadingSubmit = true);
       logWTF('model');
-      final String baseUrl = '$ondeURL';
+      final String baseUrl = '$bdeURL';
       // ignore: unused_local_variable
       Response response =
           await Dio().put('${baseUrl}/api/Booking/PostponeBooking', data: data);
@@ -1112,7 +1112,7 @@ class _BookingServiceConfirmPageState extends State<BookingServiceConfirmPage> {
         return;
       }
       setState(() => _loadingSubmit = true);
-      final String baseUrl = '$ondeURL';
+      final String baseUrl = '$bdeURL';
       Response response = await Dio()
           .put('${baseUrl}/api/Booking/Cancel?bookingNo=${widget.bookingno}');
       setState(() => _loadingSubmit = false);
