@@ -45,7 +45,28 @@ class _ForgotPasswordOTPEmailPageState
               fit: BoxFit.cover,
               colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                   ? null
-                  : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  : ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
             ),
           ),
           child: Align(
@@ -229,16 +250,18 @@ class _ForgotPasswordOTPEmailPageState
                     GestureDetector(
                       onTap: () async {
                         FocusScope.of(context).unfocus();
-                        await _submitForgotPassword();
-                        // if (txtNumber1.text.isNotEmpty) {
-                        //   if (await _validateOTP()) {
-                        //     await _submitForgotPassword();
-                        //   } else {
-                        //     Fluttertoast.showToast(msg: 'OTP ไม่ถูกต้อง');
-                        //   }
-                        // } else {
-                        //   Fluttertoast.showToast(msg: 'OTP ไม่ครบ');
-                        // }
+
+                        if (txtNumber1.text.isNotEmpty) {
+                          final isValid = await _validateOTP();
+
+                          if (isValid) {
+                            await _submitForgotPassword();
+                          } else {
+                            Fluttertoast.showToast(msg: 'OTP ไม่ถูกต้อง');
+                          }
+                        } else {
+                          Fluttertoast.showToast(msg: 'OTP ไม่ครบ');
+                        }
                       },
                       child: Container(
                         height: 45,
@@ -350,29 +373,27 @@ class _ForgotPasswordOTPEmailPageState
     }
   }
 
-  _validateOTP() async {
+  Future<bool> _validateOTP() async {
     try {
-      // logWTF(widget.email);
-      // logWTF(txtNumber1.text);
-      var response = await Dio().post(
+      final response = await Dio().post(
         '$server/dcc-api/m/register/otp/validate',
         data: {
           'email': widget.email,
           'title': txtNumber1.text,
         },
+        options: Options(
+          validateStatus: (status) => status != null && status < 500,
+        ),
       );
 
-      print('----------' + response.data.toString());
-
       if (response.data['status'] == 'S') {
-        // pass
         return true;
       } else {
-        logE(response.data['message']);
-        Fluttertoast.showToast(msg: 'เกิดข้อผิดพลาด');
+        return false; // OTP ผิด
       }
-    } catch (e) {
+    } on DioError catch (e) {
       logE(e);
+      throw 'SERVER_ERROR'; // ⭐ บอก UI ว่า server พัง
     }
   }
 

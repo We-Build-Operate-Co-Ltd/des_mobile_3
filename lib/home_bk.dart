@@ -739,7 +739,7 @@ class _HomePageState extends State<HomePage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [
                 Text(
-                  'คอร์สแนะนำ',
+                  'คอร์สแนะนำ  ',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w400,

@@ -34,7 +34,28 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               fit: BoxFit.cover,
               colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                   ? null
-                  : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  : ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
             ),
           ),
           child: Column(
@@ -53,128 +74,45 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   ),
                 ),
                 padding: EdgeInsets.all(20),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: Container(
-                              width: 35.0,
-                              height: 35.0,
-                              margin: EdgeInsets.all(5),
-                              child: InkWell(
+                child: Stack(
+                  children: [
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: [
+                              GestureDetector(
                                 onTap: () {
                                   Navigator.pop(context);
                                 },
-                                child: Image.asset(
-                                  MyApp.themeNotifier.value ==
-                                          ThemeModeThird.light
-                                      ? 'assets/images/back_profile.png'
-                                      : "assets/images/2024/back_balckwhite.png",
-                                  width: 35,
-                                  height: 35,
+                                child: Container(
+                                  width: 35.0,
+                                  height: 35.0,
+                                  margin: EdgeInsets.all(5),
+                                  child: InkWell(
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: Image.asset(
+                                      MyApp.themeNotifier.value ==
+                                              ThemeModeThird.light
+                                          ? 'assets/images/back_profile.png'
+                                          : "assets/images/2024/back_balckwhite.png",
+                                      width: 35,
+                                      height: 35,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Text(
-                            'ลืมรหัสผ่าน',
-                            style: TextStyle(
-                              fontFamily: 'Kanit',
-                              fontSize: 24,
-                              fontWeight: FontWeight.w500,
-                              color: MyApp.themeNotifier.value ==
-                                      ThemeModeThird.light
-                                  ? Color(0xFFB325F8)
-                                  : MyApp.themeNotifier.value ==
-                                          ThemeModeThird.dark
-                                      ? Colors.white
-                                      : Color(0xFFFFFD57),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(left: 55),
-                        child: Text(
-                          'กรุณากรอกอีเมลเพื่อรีเซ็ตข้อมูลใหม่',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                            color: MyApp.themeNotifier.value ==
-                                    ThemeModeThird.light
-                                ? Colors.black
-                                : MyApp.themeNotifier.value ==
-                                        ThemeModeThird.dark
-                                    ? Colors.white
-                                    : Color(0xFFFFFD57),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: _decorationRegisterMember(
-                          context,
-                          hintText: 'อีเมล',
-                        ),
-                        style: TextStyle(
-                          fontFamily: 'Kanit',
-                          color: MyApp.themeNotifier.value ==
-                                  ThemeModeThird.light
-                              ? Colors.black
-                              : MyApp.themeNotifier.value == ThemeModeThird.dark
-                                  ? Colors.white
-                                  : Color(0xFFFFFD57),
-                        ),
-                        cursorColor: MyApp.themeNotifier.value ==
-                                ThemeModeThird.light
-                            ? Color(0xFFB325F8)
-                            : MyApp.themeNotifier.value == ThemeModeThird.dark
-                                ? Colors.white
-                                : Color(0xFFFFFD57),
-                        onFieldSubmitted: (value) {
-                          FocusScope.of(context).unfocus();
-                          final form = _formKey.currentState;
-                          if (form!.validate()) {
-                            form.save();
-                            _send();
-                          }
-                        },
-                        validator: (_emailController) {
-                          if (_emailController!.isEmpty) {
-                            return 'กรุณากรอก' + 'อีเมล' + '.';
-                          }
-                          return null;
-                        },
-                      ),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () async {
-                                FocusScope.of(context).unfocus();
-                                final form = _formKey.currentState;
-                                if (form!.validate()) {
-                                  form.save();
-                                  _send();
-                                }
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                alignment: Alignment.center,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(23),
+                              SizedBox(width: 10),
+                              Text(
+                                'ลืมรหัสผ่าน  ',
+                                style: TextStyle(
+                                  fontFamily: 'Kanit',
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w500,
                                   color: MyApp.themeNotifier.value ==
                                           ThemeModeThird.light
                                       ? Color(0xFFB325F8)
@@ -183,37 +121,19 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                           ? Colors.white
                                           : Color(0xFFFFFD57),
                                 ),
-                                child: Text(
-                                  "รับรหัส",
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: MyApp.themeNotifier.value ==
-                                            ThemeModeThird.light
-                                        ? Colors.white
-                                        : Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_loading)
-                        Positioned.fill(
-                          child: Container(
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(23),
-                              color: Colors.white.withOpacity(0.4),
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
+                            ],
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(left: 55),
+                            child: Text(
+                              'กรุณากรอกอีเมลเพื่อรีเซ็ตข้อมูลใหม่',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
                                 color: MyApp.themeNotifier.value ==
                                         ThemeModeThird.light
-                                    ? Color(0xFFB325F8)
+                                    ? Colors.black
                                     : MyApp.themeNotifier.value ==
                                             ThemeModeThird.dark
                                         ? Colors.white
@@ -221,9 +141,103 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               ),
                             ),
                           ),
-                        )
-                    ],
-                  ),
+                          SizedBox(height: 10),
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: _decorationRegisterMember(
+                              context,
+                              hintText: 'อีเมล',
+                            ),
+                            style: TextStyle(
+                              fontFamily: 'Kanit',
+                              color: MyApp.themeNotifier.value ==
+                                      ThemeModeThird.light
+                                  ? Colors.black
+                                  : MyApp.themeNotifier.value ==
+                                          ThemeModeThird.dark
+                                      ? Colors.white
+                                      : Color(0xFFFFFD57),
+                            ),
+                            cursorColor: MyApp.themeNotifier.value ==
+                                    ThemeModeThird.light
+                                ? Color(0xFFB325F8)
+                                : MyApp.themeNotifier.value ==
+                                        ThemeModeThird.dark
+                                    ? Colors.white
+                                    : Color(0xFFFFFD57),
+                            onFieldSubmitted: (value) {
+                              FocusScope.of(context).unfocus();
+                              final form = _formKey.currentState;
+                              if (form!.validate()) {
+                                form.save();
+                                _send();
+                              }
+                            },
+                            validator: (_emailController) {
+                              if (_emailController!.isEmpty) {
+                                return 'กรุณากรอก' + 'อีเมล' + '.';
+                              }
+                              return null;
+                            },
+                          ),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () async {
+                                    FocusScope.of(context).unfocus();
+                                    final form = _formKey.currentState;
+                                    if (form!.validate()) {
+                                      form.save();
+                                      await _send();
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    alignment: Alignment.center,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(23),
+                                      color: MyApp.themeNotifier.value ==
+                                              ThemeModeThird.light
+                                          ? Color(0xFFB325F8)
+                                          : MyApp.themeNotifier.value ==
+                                                  ThemeModeThird.dark
+                                              ? Colors.white
+                                              : Color(0xFFFFFD57),
+                                    ),
+                                    child: Text(
+                                      "รับรหัส",
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: MyApp.themeNotifier.value ==
+                                                ThemeModeThird.light
+                                            ? Colors.white
+                                            : Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_loading)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.transparent,
+                          alignment: Alignment.center,
+                          child: CircularProgressIndicator(
+                            color: Color(0xFFB325F8),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

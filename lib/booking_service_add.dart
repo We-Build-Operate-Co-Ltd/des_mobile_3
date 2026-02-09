@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:des/booking_service.dart';
 import 'package:des/shared/config.dart';
 import 'package:des/shared/extension.dart';
@@ -13,8 +12,6 @@ import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-
-import 'package:des/booking_service_confirm.dart';
 
 import 'main.dart';
 
@@ -63,14 +60,23 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
   TextEditingController txtEndTime = TextEditingController();
   TextEditingController txtPhone = TextEditingController();
   TextEditingController txtOther = TextEditingController();
+  TextEditingController txtDetail = TextEditingController();
+  TextEditingController txtTraining = TextEditingController();
+  TextEditingController txtCountTraining = TextEditingController();
+  TextEditingController txtEvent = TextEditingController();
+  TextEditingController txtCountEvent = TextEditingController();
   late List<dynamic> _modelBookingCategory;
   late List<dynamic> _modelBookingSubCategory;
+  late List<dynamic> _modelTargetGroup;
+  List<Map<String, dynamic>> bookingCat = [];
 
   dynamic _model;
   String title = 'จองศูนย์';
   String titleSubmit = 'จองใช้บริการ';
   String _bookingTypeRefNo = '';
   int _selectSubCategory = 99999;
+  int _selectTraining = 99999;
+  int _selectEvent = 99999;
   String _bookingTypeTitle = '';
   late List<dynamic> _modelType;
   bool _loadingDropdownType = false;
@@ -104,7 +110,28 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                 fit: BoxFit.cover,
                 colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                     ? null
-                    : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                    : ColorFilter.matrix([
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
+                      ]),
               ),
             ),
             child: Container(
@@ -242,9 +269,8 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
               SizedBox(
                 height: double.infinity,
                 child: ListView(
-                  shrinkWrap: true,
+                  shrinkWrap: false,
                   padding: EdgeInsets.zero,
-                  // crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     widget.mode == '1'
                         ? MyApp.themeNotifier.value == ThemeModeThird.light
@@ -266,8 +292,12 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                                       ),
                               )
                             : ColorFiltered(
-                                colorFilter: ColorFilter.mode(
-                                    Colors.grey, BlendMode.saturation),
+                                colorFilter: ColorFilter.matrix(<double>[
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Red channel
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Green channel
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Blue channel
+                                  0, 0, 0, 1, 0, // Alpha channel
+                                ]),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(16),
                                   child:
@@ -305,8 +335,12 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                                       ),
                               )
                             : ColorFiltered(
-                                colorFilter: ColorFilter.mode(
-                                    Colors.grey, BlendMode.saturation),
+                                colorFilter: ColorFilter.matrix(<double>[
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Red channel
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Green channel
+                                  0.2126, 0.7152, 0.0722, 0, 0, // Blue channel
+                                  0, 0, 0, 1, 0, // Alpha channel
+                                ]),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(16),
                                   child: (widget.model['photo'] ?? '') != ''
@@ -334,12 +368,9 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                   ],
                 ),
               ),
-              // const Spacer(),
               Positioned(
                 bottom: 0,
                 child: Container(
-                  // alignment: Alignment.center,
-                  // height: 60,
                   width: MediaQuery.of(context).size.width - (24 * 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(25),
@@ -375,12 +406,9 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           Stack(
             children: [
               _buildBookingForm(),
-              // const Spacer(),
               Positioned(
                 bottom: 0,
                 child: Container(
-                  // alignment: Alignment.center,
-                  // height: 60,
                   width: MediaQuery.of(context).size.width - (24 * 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(25),
@@ -391,48 +419,30 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                     //     stepValue = 3;
                     //   });
                     // },
-                    onTap: () {
+                    onTap: () async {
                       if (txtDate.text.isEmpty ||
                           txtStartTime.text.isEmpty ||
                           txtEndTime.text.isEmpty) {
                         Fluttertoast.showToast(
                             msg: 'เลือกวันเวลาที่ต้องการจอง');
-                      } else {
-                        if (_bookingTypeRefNo.isEmpty && !widget.edit) {
-                          Fluttertoast.showToast(msg: 'เลือกรูปแบบการจอง');
-                          return;
-                        }
-
-                        int bookingNo = 0;
-                        if (widget.edit) {
-                          bookingNo = widget.model?['bookingno'] ?? 0;
-                        }
-
-                        if (widget.repeat) {
-                          bookingNo = 0;
-                        }
-
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //     builder: (_) => BookingServiceConfirmPage(
-                        //       centerId: widget.model['centerId'],
-                        //       centerName: widget.model['centerName'],
-                        //       edit: widget.edit,
-                        //       date: txtDate.text,
-                        //       startTime: txtStartTime.text,
-                        //       endTime: txtEndTime.text,
-                        //       bookingTypeRefNo: _bookingTypeRefNo,
-                        //       bookingno: bookingNo,
-                        //       phone: txtPhone.text,
-                        //       remark: _modelBookingCategory,
-                        //     ),
-                        //   ),
-                        // );
-                        setState(() {
-                          stepValue = 3;
-                        });
+                        return;
                       }
+
+                      if (_bookingTypeRefNo.isEmpty && !widget.edit) {
+                        Fluttertoast.showToast(msg: 'เลือกรูปแบบการจอง');
+                        return;
+                      }
+
+                      setState(() {
+                        _loadingSubmit = true; // 👈 บอก Flutter ก่อน
+                      });
+
+                      await _callCheckAvailableSlot();
+
+                      setState(() {
+                        _loadingSubmit = false;
+                        stepValue = 3; // 👈 เปลี่ยน step ทีหลัง
+                      });
                     },
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 13),
@@ -463,32 +473,126 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                 child: ListView(
                   shrinkWrap: false,
                   padding: EdgeInsets.zero,
-                  // crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    textForm2(
-                      label: 'ศูนย์ดิจิทัลชุมชนที่จอง',
-                      detail:
-                          '${widget.mode == '1' ? (widget.model['centerName'] ?? '') : (widget.model['center_Name'] ?? '')}',
-                    ),
-                    SizedBox(height: 16),
                     textForm2(label: 'วันที่ใช้บริการ', detail: txtDate.text),
                     SizedBox(height: 16),
-                    textForm2(
-                        label: 'เวลาที่จอง',
-                        detail: '${txtStartTime.text} - ${txtEndTime.text} น.'),
+                    textForm2(label: 'รายละเอียด', detail: txtDetail.text),
                     SizedBox(height: 16),
-                    textForm2(label: 'รูปแบบการจอง', detail: _bookingTypeTitle
-                        // detail: widget.model.toString()
+                    textForm2(
+                        label: 'วัตถุประสงค์การจอง', detail: _bookingTypeTitle),
+                    SizedBox(height: 16),
+                    textForm2(
+                        label: 'เบอร์โทรศัพท์ที',
+                        detail: txtPhone.text.isNotEmpty ? txtPhone.text : '-'),
+                    SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: textForm2(
+                              label: 'เวลาเริ่ม', detail: txtStartTime.text),
                         ),
+                        SizedBox(width: 16),
+                        Expanded(
+                          child: textForm2(
+                              label: 'เวลาเลิก', detail: txtEndTime.text),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'ระบุกิจกรรมการใช้งาน',
+                          style: TextStyle(
+                            color: MyApp.themeNotifier.value ==
+                                    ThemeModeThird.light
+                                ? Colors.black
+                                : Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        SizedBox(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0, vertical: 8),
+                            child: ListView.builder(
+                              padding: EdgeInsets.zero,
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              itemCount: _modelBookingCategory
+                                  .where((e) => e['selected'] == true)
+                                  .toList()
+                                  .length,
+                              itemBuilder: (context, index) {
+                                return Row(
+                                  children: [
+                                    Container(
+                                      height: 5,
+                                      width: 5,
+                                      decoration: BoxDecoration(
+                                        color: _themeColor(),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      '${_modelBookingCategory.where((e) => e['selected'] == true).toList()[index]['catNameTh']}',
+                                      style: TextStyle(
+                                        color: _themeColor(),
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        textForm3(
+                            label: 'จำนวนห้องว่าง',
+                            detail:
+                                '${checkASlot['countAvailableSlot'].toString()} ${checkASlot['bookingSlotType'] == 1 ? "ห้อง" : checkASlot['bookingSlotType'] == 2 ? "เครื่อง" : " - "}'),
+                        SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'สถานะการจอง : ',
+                              style: TextStyle(
+                                color: MyApp.themeNotifier.value ==
+                                        ThemeModeThird.light
+                                    ? Colors.black
+                                    : Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              checkASlot['isAvailableSlot']
+                                  ? 'สามารถจองได้'
+                                  : 'ไม่สามารถจองได้',
+                              style: TextStyle(
+                                  color: checkASlot['isAvailableSlot']
+                                      ? Color(0xFF19AA6A)
+                                      : Color(0xFFF44336),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500),
+                              maxLines: 3,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 80),
                   ],
                 ),
               ),
-              // const Spacer(),
               Positioned(
                 bottom: 0,
                 child: Container(
-                  // alignment: Alignment.center,
-                  // height: 60,
                   width: MediaQuery.of(context).size.width - (24 * 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(25),
@@ -496,7 +600,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                   child: GestureDetector(
                     onTap: () async {
                       setState(() {
-                        // stepValue = 2;
                         _send();
                       });
                     },
@@ -540,6 +643,14 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           ),
       ],
     );
+  }
+
+  Color _themeColor() {
+    return MyApp.themeNotifier.value == ThemeModeThird.light
+        ? const Color(0xFF7A4CB1)
+        : MyApp.themeNotifier.value == ThemeModeThird.dark
+            ? Colors.white
+            : const Color(0xFFFFFD57);
   }
 
   _dialogCancelBooking() {
@@ -689,12 +800,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                   SizedBox(height: 16),
                   GestureDetector(
                     onTap: () => {
-                      // Navigator.of(context).pushAndRemoveUntil(
-                      //   MaterialPageRoute(
-                      //     builder: (context) => const Menu(),
-                      //   ),
-                      //   (Route<dynamic> route) => false,
-                      // ),
                       Navigator.pop(context),
                       Navigator.push(
                         context,
@@ -704,8 +809,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                           ),
                         ),
                       ),
-                      print('---------------catSelectedWidget-----------------')
-                      // BookingServicePage(catSelectedWidget: '0',)._callRead()
                     },
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 13),
@@ -731,33 +834,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         ),
       ),
     );
-  }
-
-  _cancelBooking() async {
-    // cancel
-    try {
-      if (widget.model['bookingno'] == null) {
-        return;
-      }
-      setState(() => _loadingSubmit = true);
-      final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
-      var response = await Dio().put(
-          '${baseUrl}/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}');
-      setState(() => _loadingSubmit = false);
-
-      if (response.data['success']) {
-        _dialogCancelSuccess();
-      } else {
-        Fluttertoast.showToast(msg: response.data['errorMessage']);
-      }
-    } on DioError catch (e) {
-      setState(() => _loadingSubmit = false);
-      var err = e.toString();
-      if (e.response!.statusCode != 200) {
-        err = e.response!.data['message'];
-      }
-      Fluttertoast.showToast(msg: err);
-    }
   }
 
   _buildBookingForm() {
@@ -849,24 +925,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           ],
         ),
         SizedBox(height: 15),
-        TextFormField(
-          controller: txtPhone,
-          keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-            LengthLimitingTextInputFormatter(10),
-          ],
-          decoration: _decorationBase(context, hintText: 'เบอร์ติดต่อ'),
-          style: TextStyle(
-            color: Theme.of(context).custom.b325f8_w_fffd57,
-          ),
-          cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
-              ? Color(0xFF7A4CB1)
-              : MyApp.themeNotifier.value == ThemeModeThird.dark
-                  ? Colors.black
-                  : Color(0xFFFFFD57),
-        ),
-        SizedBox(height: 15),
         if (!widget.edit)
           _dropdown(
             data: _modelType,
@@ -878,23 +936,51 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                 _bookingTypeRefNo = value;
                 _bookingTypeTitle = _modelType
                     .firstWhereOrNull((e) => e['refNo'] == value)['typeName'];
-                print(
-                    '--------------_bookingTypeRefNo--------------------> ${_bookingTypeRefNo}');
-                print(
-                    '--------------_bookingTypeTitle--------------------> ${_bookingTypeTitle}');
               });
             },
           ),
-        SizedBox(height: 10),
+        SizedBox(height: 15),
+        TextFormField(
+          controller: txtDetail,
+          keyboardType: TextInputType.text,
+          decoration: _decorationBase(context, hintText: 'เพิ่มเติม'),
+          style: TextStyle(
+            color: Theme.of(context).custom.b325f8_w_fffd57,
+          ),
+          cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
+              ? Color(0xFF7A4CB1)
+              : MyApp.themeNotifier.value == ThemeModeThird.dark
+                  ? Colors.white
+                  : Color(0xFFFFFD57),
+        ),
+        SizedBox(height: 15),
+        TextFormField(
+          controller: txtPhone,
+          keyboardType: TextInputType.phone,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+            LengthLimitingTextInputFormatter(10),
+          ],
+          decoration: _decorationBase(context, hintText: 'เบอร์โทรศัพท์'),
+          style: TextStyle(
+            color: Theme.of(context).custom.b325f8_w_fffd57,
+          ),
+          cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
+              ? Color(0xFF7A4CB1)
+              : MyApp.themeNotifier.value == ThemeModeThird.dark
+                  ? Colors.black
+                  : Color(0xFFFFFD57),
+        ),
+        SizedBox(height: 15),
         Container(
           alignment: Alignment.centerLeft,
           child: Text(
-            'หมวดหมู่การใช้งาน',
+            'ระบุกิจกรรมการใช้งาน',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w500,
               color: MyApp.themeNotifier.value == ThemeModeThird.light
-                  ? Color(0xFFBD4BF7)
+                  ? Colors.black
                   : MyApp.themeNotifier.value == ThemeModeThird.dark
                       ? Colors.white
                       : Color(0xFFFFFD57),
@@ -938,7 +1024,11 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         Text(
           label.toString(),
           style: TextStyle(
-            color: Theme.of(context).custom.f70f70_w_fffd57,
+            // color: Theme.of(context).custom.f70f70_w_fffd57,
+            color: MyApp.themeNotifier.value == ThemeModeThird.light
+                ? Colors.black
+                : Colors.white,
+
             fontSize: 13,
           ),
         ),
@@ -946,7 +1036,11 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         Text(
           detail.toString(),
           style: TextStyle(
-              color: Theme.of(context).custom.b_W_fffd57,
+              color: MyApp.themeNotifier.value == ThemeModeThird.light
+                  ? Color(0xFF7A4CB1)
+                  : MyApp.themeNotifier.value == ThemeModeThird.dark
+                      ? Colors.white
+                      : Color(0xFFFFFD57),
               fontSize: 15,
               fontWeight: FontWeight.w500),
           maxLines: 3,
@@ -955,329 +1049,33 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     );
   }
 
-  Widget _backButton(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.pop(context);
-      },
-      child: Image.asset(
-        'assets/images/back.png',
-        height: 40,
-        width: 40,
-      ),
-    );
-  }
-
-  Widget _itemContact({
-    String image = '',
-    String title = '',
-    Color color = const Color(0xFF7A4CB1),
-    Function()? onTap,
-  }) {
-    return Column(
+  Widget textForm3({required String label, required String detail}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () => onTap!(),
-          child: Container(
-            height: 45,
-            width: 45,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Image.asset(
-              image,
-              height: 23,
-              color: Colors.white,
-            ),
-          ),
-        ),
-        SizedBox(height: 10),
         Text(
-          title,
-          style: TextStyle(fontSize: 15),
-        )
-      ],
-    );
-  }
-
-  Widget _buildSubmitContainer() {
-    if (widget.repeatCurrentDay)
-      return Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 38, vertical: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(20),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.5),
-                blurRadius: 6,
-                offset: Offset(1, 0),
-              ),
-            ],
-          ),
-          child: GestureDetector(
-            onTap: () {
-              // logWTF(widget.model);
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (_) => BookingServiceRepeatPage(
-              //       model: widget.model,
-              //       date: txtDate.text,
-              //       startTime: txtStartTime.text,
-              //       endTime: txtEndTime.text,
-              //     ),
-              //   ),
-              // );
-            },
-            child: Container(
-              height: 45,
-              decoration: BoxDecoration(
-                color: Color(0xFF7A4CB1),
-                borderRadius: BorderRadius.circular(25),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                'จองซ้ำ',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+          "$label : ",
+          style: TextStyle(
+            color: MyApp.themeNotifier.value == ThemeModeThird.light
+                ? Colors.black
+                : Colors.white,
+            fontSize: 13,
           ),
         ),
-      );
-    else
-      return Positioned(
-        left: 0,
-        right: 0,
-        bottom: MediaQuery.of(context).padding.bottom,
-        child: Container(
-            height: 350,
-            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(20),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.5),
-                  blurRadius: 6,
-                  offset: Offset(1, 0),
-                ),
-              ],
-            ),
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                GestureDetector(
-                  onTap: () => dialogOpenPickerDate(),
-                  child: AbsorbPointer(
-                    child: TextFormField(
-                      controller: txtDate,
-                      style: TextStyle(
-                        color: Theme.of(context).custom.b325f8_w_fffd57,
-                        fontWeight: FontWeight.normal,
-                        fontFamily: 'Kanit',
-                        fontSize: 15.0,
-                      ),
-                      decoration: _decorationDate(
-                        context,
-                        hintText: 'วันที่ใช้บริการ',
-                      ),
-                      validator: (model) {
-                        if (model!.isEmpty) {
-                          return 'กรุณากรอกวันเดือนปีเกิด.';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                ),
-                SizedBox(height: 15),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => dialogOpenPickerTime('start'),
-                        child: AbsorbPointer(
-                          child: TextFormField(
-                            controller: txtStartTime,
-                            style: TextStyle(
-                              color: Theme.of(context).custom.b325f8_w_fffd57,
-                              fontWeight: FontWeight.normal,
-                              fontFamily: 'Kanit',
-                              fontSize: 15.0,
-                            ),
-                            decoration: _decorationTime(
-                              context,
-                              hintText: 'เวลาเริ่ม',
-                            ),
-                            validator: (model) {
-                              if (model!.isEmpty) {
-                                return 'กรุณาเลือกเวลาเริ่ม';
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 15),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => dialogOpenPickerTime('end'),
-                        child: AbsorbPointer(
-                          child: TextFormField(
-                            controller: txtEndTime,
-                            style: TextStyle(
-                              color: Theme.of(context).custom.b325f8_w_fffd57,
-                              fontWeight: FontWeight.normal,
-                              fontFamily: 'Kanit',
-                              fontSize: 15.0,
-                            ),
-                            decoration: _decorationTime(
-                              context,
-                              hintText: 'เวลาเลิก',
-                            ),
-                            validator: (model) {
-                              if (model!.isEmpty) {
-                                return 'กรุณาเลือกเวลาเลิก';
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-                SizedBox(height: 15),
-                TextFormField(
-                  controller: txtPhone,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  decoration: _decorationBase(context, hintText: 'เบอร์ติดต่อ'),
-                  style: TextStyle(
-                    color: Theme.of(context).custom.b325f8_w_fffd57,
-                  ),
-                  cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
-                      ? Color(0xFF7A4CB1)
-                      : MyApp.themeNotifier.value == ThemeModeThird.dark
-                          ? Colors.black
-                          : Color(0xFFFFFD57),
-                ),
-                SizedBox(height: 15),
-                if (!widget.edit)
-                  _dropdown(
-                    data: _modelType,
-                    value: _bookingTypeRefNo,
-                    id: 'refNo',
-                    name: 'typeName',
-                    onChanged: (dynamic value) {
-                      setState(() {
-                        _bookingTypeRefNo = value;
-                      });
-                    },
-                  ),
-                SizedBox(height: 10),
-                Container(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'หมวดหมู่การใช้งาน',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 10),
-                _buildBookingCategory(),
-                SizedBox(height: 10),
-                Expanded(child: SizedBox()),
-                GestureDetector(
-                  onTap: () {
-                    if (txtDate.text.isEmpty ||
-                        txtStartTime.text.isEmpty ||
-                        txtEndTime.text.isEmpty) {
-                      Fluttertoast.showToast(msg: 'เลือกวันเวลาที่ต้องการจอง');
-                    } else {
-                      if (_bookingTypeRefNo.isEmpty && !widget.edit) {
-                        Fluttertoast.showToast(msg: 'เลือกรูปแบบการจอง');
-                        return;
-                      }
-
-                      int bookingNo = 0;
-                      if (widget.edit) {
-                        bookingNo = widget.model?['bookingno'] ?? 0;
-                      }
-
-                      if (widget.repeat) {
-                        bookingNo = 0;
-                      }
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BookingServiceConfirmPage(
-                            centerId: widget.model['centerId'],
-                            centerName: widget.model['centerName'],
-                            edit: widget.edit,
-                            date: txtDate.text,
-                            startTime: txtStartTime.text,
-                            endTime: txtEndTime.text,
-                            bookingTypeRefNo: _bookingTypeRefNo,
-                            bookingno: bookingNo,
-                            phone: txtPhone.text,
-                            remark: _modelBookingCategory,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    height: 45,
-                    decoration: BoxDecoration(
-                      color: Color(0xFF7A4CB1),
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      titleSubmit,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                )
-              ],
-            )),
-      );
-  }
-
-  Widget _buildWhiteSpace() {
-    double height = 245 + MediaQuery.of(context).padding.bottom;
-    if (widget.repeatCurrentDay) {
-      height = 95 + MediaQuery.of(context).padding.bottom;
-    }
-    return SizedBox(
-      height: height,
+        SizedBox(height: 3),
+        Text(
+          detail.toString(),
+          style: TextStyle(
+              color: MyApp.themeNotifier.value == ThemeModeThird.light
+                  ? Color(0xFF7A4CB1)
+                  : MyApp.themeNotifier.value == ThemeModeThird.dark
+                      ? Colors.white
+                      : Color(0xFFFFFD57),
+              fontSize: 15,
+              fontWeight: FontWeight.w500),
+          maxLines: 3,
+        ),
+      ],
     );
   }
 
@@ -1332,16 +1130,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                                   : MyApp.themeNotifier.value ==
                                           ThemeModeThird.dark
                                       ? Colors.black
-                                      : Colors.black)
-                      // Container(
-                      //   margin: EdgeInsets.all(2),
-                      //   decoration: BoxDecoration(
-                      //       borderRadius: BorderRadius.circular(2),
-                      //       color: _modelBookingCategory[__]['selected']
-                      //           ? Color(0xFFA06CD5)
-                      //           : Color(0xFFFFFFFF)),
-                      // ),
-                      ),
+                                      : Colors.black)),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -1363,7 +1152,8 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                       _modelBookingCategory[__]['bookingCatId'] == 8
                   ? TextFormField(
                       controller: txtOther,
-                      decoration: _decorationBase(context, hintText: 'ระบุเอง'),
+                      decoration:
+                          _decorationBase(context, hintText: 'ระบุการใช้งาน'),
                       style: TextStyle(
                         color: Theme.of(context).custom.b325f8_w_fffd57,
                       ),
@@ -1387,18 +1177,138 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
                       onChanged: (dynamic newValue) {
                         setState(() {
                           _selectSubCategory = newValue;
-
-                          print(
-                              '-------------------------> Selected SubCategory: $_selectSubCategory');
                         });
                       },
                     )
                   // ? Text('${_modelBookingSubCategory}')
-                  : SizedBox()
+                  : SizedBox(),
+
+              _modelBookingCategory[__]['selected'] == true &&
+                      _modelBookingCategory[__]['bookingCatId'] == 9
+                  ? _buildEvent(
+                      txtname: txtTraining,
+                      hintText: 'ชื่อหลักสูตรอบรม',
+                      hintTextCount: 'จำนวนคนอบรม',
+                      txtCount: txtCountTraining,
+                      selectTargetGroup: _selectTraining,
+                      onTargetGroupChanged: (val) {
+                        setState(() {
+                          _selectTraining = val;
+                        });
+                      },
+                      txtbutton:
+                          'Download ตาราง template รายชื่อผู้เข้าร่วมฝึกอบรม',
+                      onAddMoreClicked: (val) {
+                        setState(() {
+                          // เพิ่ม logic การเพิ่มหลักสูตรอบรมที่นี่
+                        });
+                      },
+                    )
+                  : SizedBox(),
+
+              _modelBookingCategory[__]['selected'] == true &&
+                      _modelBookingCategory[__]['bookingCatId'] == 1
+                  ? _buildEvent(
+                      txtname: txtEvent,
+                      hintText: 'ชื่อกิจกรรม/ประชุม',
+                      hintTextCount: 'จำนวนผู้เข้าร่วมกิจกรรม/ประชุม',
+                      txtCount: txtCountEvent,
+                      selectTargetGroup: _selectEvent,
+                      onTargetGroupChanged: (val) {
+                        setState(() {
+                          _selectEvent = val;
+                        });
+                      },
+                      txtbutton:
+                          'Download ตาราง template รายชื่อผู้เข้าร่วมกิจกรรม',
+                      onAddMoreClicked: (val) {
+                        setState(() {
+                          // เพิ่ม logic การเพิ่มหลักสูตรอบรมที่นี่
+                        });
+                      },
+                    )
+                  : SizedBox(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  _buildEvent({
+    required TextEditingController txtname,
+    required String hintText,
+    required String hintTextCount,
+    required TextEditingController txtCount,
+    required int selectTargetGroup,
+    required ValueChanged<int> onTargetGroupChanged,
+    required String txtbutton,
+    required ValueChanged<int> onAddMoreClicked,
+  }) {
+    return Column(
+      children: [
+        TextFormField(
+          controller: txtname,
+          cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
+              ? Color(0xFF7A4CB1)
+              : MyApp.themeNotifier.value == ThemeModeThird.dark
+                  ? Colors.white
+                  : Color(0xFFFFFD57),
+          style: TextStyle(
+            color: MyApp.themeNotifier.value == ThemeModeThird.light
+                ? Color(0xFF7A4CB1)
+                : MyApp.themeNotifier.value == ThemeModeThird.dark
+                    ? Colors.white
+                    : Color(0xFFFFFD57),
+          ),
+          keyboardType: TextInputType.text,
+          decoration: _decorationBase(context, hintText: hintText),
+        ),
+        SizedBox(height: 10),
+        _dropdown(
+          data: _modelTargetGroup,
+          value: selectTargetGroup,
+          id: 'targetGroupId',
+          name: 'targetGroupNameTh',
+          onChanged: (dynamic newValue) {
+            onTargetGroupChanged(newValue);
+          },
+        ),
+        SizedBox(height: 10),
+        TextFormField(
+          controller: txtCount,
+          cursorColor: MyApp.themeNotifier.value == ThemeModeThird.light
+              ? Color(0xFF7A4CB1)
+              : MyApp.themeNotifier.value == ThemeModeThird.dark
+                  ? Colors.white
+                  : Color(0xFFFFFD57),
+          style: TextStyle(
+            color: MyApp.themeNotifier.value == ThemeModeThird.light
+                ? Color(0xFF7A4CB1)
+                : MyApp.themeNotifier.value == ThemeModeThird.dark
+                    ? Colors.white
+                    : Color(0xFFFFFD57),
+          ),
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+          ],
+          decoration: _decorationBase(context, hintText: hintTextCount),
+        ),
+        TextButton(
+          onPressed: () => onAddMoreClicked(1),
+          child: Text(
+            txtbutton,
+            style: TextStyle(
+              color: Colors.blueAccent,
+              fontSize: 13,
+              decoration: TextDecoration.underline,
+              decorationColor: Colors.blueAccent,
+              decorationThickness: 1,
+            ),
+          ),
+        )
+      ],
     );
   }
 
@@ -1834,7 +1744,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     _selectedYear = now.year + 543;
     _selectedMonth = now.month;
     _selectedDay = now.day;
-
     _model = widget.model;
     _modelBookingCategory = [];
     _modelType = [
@@ -1849,6 +1758,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     super.initState();
     _callReadType();
     _callReadBookingCategory();
+    _callReadTargetGroup();
   }
 
   _callReadType() async {
@@ -1862,14 +1772,13 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         _modelType = [
           {
             "recordId": 99999,
-            "typeName": "โปรดเลือกประเภทการจอง",
+            "typeName": "โปรดระบุวัตถุประสงค์การจอง",
             "remark": null,
             "refNo": ""
           },
           ...response.data
         ];
       });
-      logWTF(_modelType);
     } catch (e) {
       logE(e);
       setState(() => _loadingDropdownType = false);
@@ -1879,7 +1788,7 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
   _callReadBookingCategory() async {
     try {
       setState(() => _loadingDropdownType = true);
-      const bdeURL = 'https://dcc.bde.go.th/dcc-api';
+
       var response =
           await Dio().get('$bdeURL/api/masterdata/bookingcategories');
 
@@ -1890,14 +1799,14 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           {
             "bookingSubcatId": 99999,
             "bookingCatId": null,
-            "subcatNameTh": "หมวดหมูการใช้งานย่อย",
+            "subcatNameTh": "ระบุชื่อหลักสูตร",
             "subcatNameEn": "SubCategories",
             "isFreetext": false
           },
           ..._modelBookingCategory[0]['bookingSubCategories']
         ];
 
-        logWTF(_modelBookingSubCategory);
+        // logWTF(_modelBookingSubCategory);
 
         _modelBookingCategory.forEach((e) {
           e['selected'] = false;
@@ -1906,8 +1815,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         if (widget.remark != "" && widget.remark != null) {
           var remark = widget.remark ?? "";
           final split = remark.split(',');
-
-          // logWTF(split);
 
           _modelBookingCategory.forEach((x) {
             split.forEach((i) {
@@ -1918,10 +1825,36 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           });
         }
       });
-      // logWTF(_modelBookingCategory);
     } catch (e) {
       logE(e);
       setState(() => _loadingDropdownType = false);
+    }
+  }
+
+  _callReadTargetGroup() async {
+    var dio = Dio();
+    var response = await dio.get(
+      '$bdeURL/api/masterdata/targetGroup',
+    );
+
+    if (response.statusCode == 200) {
+      setState(() {
+        _modelTargetGroup = List<Map<String, dynamic>>.from(response.data);
+
+        // เพิ่ม placeholder
+        _modelTargetGroup = [
+          {
+            "targetGroupId": 99999,
+            "targetGroupNameTh": "ระบุกลุ่มเป้าหมาย",
+            "targetGroupNameEn": "Target Groups",
+            "isFreetext": false
+          },
+          ..._modelTargetGroup
+        ];
+
+        // ⭐ สำคัญมาก
+        _selectTraining = 99999;
+      });
     }
   }
 
@@ -1938,60 +1871,121 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     return result;
   }
 
+  _cancelBooking() async {
+    // cancel
+    try {
+      if (widget.model['bookingno'] == null) {
+        return;
+      }
+      setState(() => _loadingSubmit = true);
+
+      var response = await Dio().put(
+          '${bdeURL}/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}');
+      setState(() => _loadingSubmit = false);
+
+      if (response.data['success']) {
+        _dialogCancelSuccess();
+      } else {
+        Fluttertoast.showToast(msg: response.data['errorMessage']);
+      }
+    } on DioError catch (e) {
+      setState(() => _loadingSubmit = false);
+      var err = e.toString();
+      if (e.response!.statusCode != 200) {
+        err = e.response!.data['message'];
+      }
+      Fluttertoast.showToast(msg: err);
+    }
+  }
+
+  Map<String, dynamic> checkASlot = {};
+
+  _callCheckAvailableSlot() async {
+    var accessToken = await ManageStorage.read('accessToken') ?? '';
+    var subDate = txtDate.text.replaceAll(' ', '').split('/');
+    String yearStr = (int.parse(subDate[2]) - 543).toString();
+
+    String tempDate = '$yearStr-${subDate[1]}-${subDate[0]}';
+
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $accessToken'
+    };
+
+    var data = json.encode({
+      "centerId":
+          '${widget.mode == '1' ? (widget.model?['centerId'] ?? '') : (widget.model?['center_Id'] ?? '')}',
+      "bookingDate": tempDate,
+      "starttime": txtStartTime.text,
+      "endtime": txtEndTime.text,
+      "bookingSlotType": _modelType
+          .firstWhere((e) => e['refNo'] == _bookingTypeRefNo)['recordId'],
+    });
+
+    var dio = Dio();
+    var response = await dio.request(
+      '$bdeURL/api/Booking/CheckAvailableSlot',
+      options: Options(
+        method: 'POST',
+        headers: headers,
+      ),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      setState(() {
+        checkASlot = response.data['data'];
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
+
   _send() async {
     try {
       if (_bookingTypeRefNo.isEmpty && !widget.edit) {
         Fluttertoast.showToast(msg: 'เลือกรูปแบบการจอง');
         return;
       }
-      // setState(() => _loadingSubmit = true);
-
+      final accessToken = await ManageStorage.read('accessToken') ?? '';
       var subDate = txtDate.text.replaceAll(' ', '').split('/');
-      String yearStr = (int.parse(subDate[2]) - 543).toString();
-
-      String tempDate = '$yearStr-${subDate[1]}-${subDate[0]}T00:00:00';
-      var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
-      var accessToken = await ManageStorage.read('accessToken') ?? '';
       var recordId = _modelType
           .firstWhere((e) => e['refNo'] == _bookingTypeRefNo)['recordId'];
-
-      // var bookingCategory = '';
-      // _modelBookingCategory.forEach((e) {
-      //   if (e['selected']) {
-      //     if (bookingCategory.isEmpty) {
-      //       bookingCategory = bookingCategory + e['bookingCatId'].toString();
-      //     } else {
-      //       bookingCategory =
-      //           bookingCategory + ',' + e['bookingCatId'].toString();
-      //     }
-      //   }
-      // });
+      var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
       var bookingCategory = '';
-      List<Map<String, dynamic>> bookingCat = []; // สำหรับเก็บข้อมูล bookingCat
 
-      _modelBookingCategory.forEach((e) {
-        if (e['selected']) {
-          // สร้าง bookingCategory เป็น String
-          if (bookingCategory.isEmpty) {
-            bookingCategory = bookingCategory + e['bookingCatId'].toString();
-          } else {
-            bookingCategory =
-                bookingCategory + ',' + e['bookingCatId'].toString();
-          }
+      String yearStr = (int.parse(subDate[2]) - 543).toString();
+      String tempDate = '$yearStr-${subDate[1]}-${subDate[0]}T00:00:00';
 
-          // เพิ่มข้อมูลใน bookingCat พร้อมตรวจสอบ bookingCatId
-          // เพิ่มข้อมูลใน bookingCat ตามเงื่อนไข
-          bookingCat.add({
-            "bookingCatId": e['bookingCatId'],
-            "bookingSubCatId": e['bookingCatId'] == 3
-                ? _selectSubCategory
-                : null, // เฉพาะ bookingCatId == 3
-            "freeTextValue": e['bookingCatId'] == 8
-                ? txtOther.text ?? ""
-                : "", // ใช้ "" เป็นค่าเริ่มต้น
-          });
-        }
-      });
+      bookingCat.clear();
+
+      for (final e
+          in _modelBookingCategory.where((e) => e['selected'] == true)) {
+        final id = e['bookingCatId'];
+
+        bookingCategory =
+            bookingCategory.isEmpty ? '$id' : '$bookingCategory,$id';
+
+        bookingCat.add({
+          "bookingCatId": id,
+          "bookingSubCatId": id == 3 ? _selectSubCategory : null,
+          "freeTextValue": id == 8 ? txtOther.text : "",
+          "activityName": id == 9
+              ? txtTraining.text
+              : id == 1
+                  ? txtEvent.text
+                  : null,
+          "targetGroupId": id == 9
+              ? _selectTraining
+              : id == 1
+                  ? _selectEvent
+                  : null,
+          "participantCount": id == 9
+              ? int.tryParse(txtCountTraining.text)
+              : id == 1
+                  ? int.tryParse(txtCountEvent.text)
+                  : null,
+        });
+      }
 
       var data = {
         "bookingDate": tempDate,
@@ -2003,13 +1997,10 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
         "userEmail": profileMe['email'],
         "userid": 0, // for test = 0; waiting API.
         "phone": txtPhone.text,
-        "desc": "",
+        "desc": txtDetail.text,
         "remark": bookingCategory,
-        "bookingCat": bookingCat, // ใช้ข้อมูลที่สร้างจากลูปด้านบน
+        "bookingCat": bookingCat,
       };
-
-      // logWTF(data);
-
       var response = await Dio().post(
         '$bdeURL/api/Booking/Booking/mobile',
         data: data,
@@ -2019,6 +2010,8 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
           },
         ),
       );
+      print(data);
+      logWTF(response.data);
 
       setState(() => _loadingSubmit = false);
       if (response.data['status'] == 200) {

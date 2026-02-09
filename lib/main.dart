@@ -4,7 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:des/login_first.dart';
 import 'package:des/shared/counterNotifier.dart';
 import 'package:des/shared/extension.dart';
-import 'package:des/shared/notification_service.dart';
+
 import 'package:des/shared/theme_data.dart';
 import 'package:des/splash.dart';
 import 'package:des/register_verify_thai_id.dart';
@@ -31,15 +31,15 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 Future<void> main() async {
+  LineSDK.instance.setup('1660694688').then((_) {
+    // print('LineSDK Prepared');
+  });
   WidgetsFlutterBinding.ensureInitialized();
+
   await Firebase.initializeApp();
 
   Intl.defaultLocale = 'th';
   initializeDateFormatting();
-
-  LineSDK.instance.setup('1660694688').then((_) {
-    // print('LineSDK Prepared');
-  });
 
   HttpOverrides.global = MyHttpOverrides();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])
@@ -170,7 +170,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContextcontext) {
     _portraitModeOnly();
     return ValueListenableBuilder<ThemeModeThird>(
       valueListenable: MyApp.themeNotifier,

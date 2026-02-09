@@ -1,3 +1,5 @@
+// ignore_for_file: must_be_immutable
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:des/fund_detail.dart';
 import 'package:des/shared/config.dart';
@@ -73,7 +75,28 @@ class _FundPageState extends State<FundPage> {
               fit: BoxFit.cover,
               colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                   ? null
-                  : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  : ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
             ),
           ),
         ),
@@ -716,6 +739,10 @@ class _FundPageState extends State<FundPage> {
           data['catName'] = listCat.firstWhereOrNull(
               (x) => x['cateId'] == data['category'])['nameTh'];
         });
+        print('=================================');
+        print(data);
+        print('=================================');
+
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -1242,10 +1269,6 @@ class _FundPageState extends State<FundPage> {
     );
 
     if (response.statusCode == 200) {
-      print('-------_callReadExternalLink-------');
-      print(response.data);
-      print('-----------------------------------');
-
       _fundExternal.clear();
       _fundFinancial.clear();
 

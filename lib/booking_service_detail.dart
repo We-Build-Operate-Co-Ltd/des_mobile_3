@@ -87,7 +87,28 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
               fit: BoxFit.cover,
               colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                   ? null
-                  : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  : ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
             ),
           ),
           child: Container(
@@ -747,7 +768,7 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
       }
       setState(() => _loadingSubmit = true);
       var accessToken = await ManageStorage.read('accessToken') ?? '';
-      // final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
+
       Response response = await Dio().put(
         '$bdeURL/api/Booking/Cancel?bookingNo=${widget.model['bookingno']}',
         options: Options(
@@ -1613,9 +1634,9 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
   _callReadType() async {
     try {
       setState(() => _loadingDropdownType = true);
-      final String baseUrl = 'https://dcc.bde.go.th/dcc-api';
+
       dynamic response =
-          await Dio().get('${baseUrl}/api/masterdata/book/slotType');
+          await Dio().get('${bdeURL}/api/masterdata/book/slotType');
 
       setState(() => _loadingDropdownType = false);
       setState(() {
@@ -1639,7 +1660,7 @@ class _BookingServiceDetailPageState extends State<BookingServiceDetailPage> {
   _callReadBookingCategory() async {
     try {
       setState(() => _loadingDropdownType = true);
-      const bdeURL = 'https://dcc.bde.go.th/dcc-api';
+
       Response response =
           await Dio().get('$bdeURL/api/masterdata/bookingcategories');
 

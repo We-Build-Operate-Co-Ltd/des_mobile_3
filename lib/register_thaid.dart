@@ -998,7 +998,7 @@ class _RegisterThaidPageState extends State<RegisterThaidPage> {
         // 'username': widget.category.isNotEmpty
         //     ? widget.model['username']
         //     : txtEmail.text,
-        'career': _careerSelected,
+        'career': _careerSelected.toString(),
         'favorites': favorites,
         'facebookID': widget.model?['facebookID'] ?? '',
         'appleID': "",

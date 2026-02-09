@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:des/detail.dart';
 import 'package:des/new-detail.dart';
@@ -7,6 +8,8 @@ import 'package:des/shared/counterNotifier.dart';
 import 'package:des/shared/extension.dart';
 import 'package:des/shared/secure_storage.dart';
 import 'package:des/shared/theme_data.dart';
+import 'package:des/training_all.dart';
+import 'package:des/training_detail.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +21,7 @@ import 'package:intl/intl.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui show ImageFilter;
 import 'chat_botnoi.dart';
 import 'widget/blinking_icon.dart';
@@ -27,6 +31,7 @@ import 'shared/notification_service.dart';
 import 'webview_inapp.dart';
 import 'package:badges/badges.dart' as badges;
 
+// ignore: must_be_immutable
 class HomePage extends StatefulWidget {
   HomePage({
     super.key,
@@ -87,11 +92,14 @@ class _HomePageState extends State<HomePage> {
   String service = 'https://lms.dcc.bde.go.th/api/';
 
   List<dynamic> _lmsCategoryList = [];
+  List training = [];
+
   String cateCourseSearch = '';
   List<dynamic> _tempModelRecommend = [];
   Future<dynamic>? _modelRecommend;
   int _listFilterLenght = 0;
   String textSearch = '';
+
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -107,6 +115,7 @@ class _HomePageState extends State<HomePage> {
     _get_LmsCategory();
     _callReadRecomment();
     _callRead();
+    _callReadTraining();
     // _callReadGetCourse();
 
     super.initState();
@@ -151,6 +160,113 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  _callReadTraining() async {
+    var accessToken = await ManageStorage.read('accessToken') ?? '';
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $accessToken',
+    };
+    print(accessToken);
+    var data = json.encode({});
+    var dio = Dio();
+    var response = await dio.request(
+      'https://decms.dcc.bde.go.th/dcc-api/trainingSchedule/read',
+      options: Options(
+        method: 'POST',
+        headers: headers,
+      ),
+      data: data,
+    );
+
+    if (response.statusCode == 200) {
+      setState(() {
+        training = response.data['objectData'];
+        training.sort((a, b) {
+          final now = DateTime.now();
+
+          final dateA = DateTime.parse(a['docDate']);
+          final dateB = DateTime.parse(b['docDate']);
+
+          final diffA = dateA.difference(now).abs();
+          final diffB = dateB.difference(now).abs();
+
+          return diffA.compareTo(diffB);
+        });
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
+
+  Map<String, String>? summarizeThaiTrainingDate(String? text) {
+    if (text == null || text.trim().isEmpty) return null;
+
+    const monthMap = {
+      'มกราคม': 'ม.ค.',
+      'กุมภาพันธ์': 'ก.พ.',
+      'มีนาคม': 'มี.ค.',
+      'เมษายน': 'เม.ย.',
+      'พฤษภาคม': 'พ.ค.',
+      'มิถุนายน': 'มิ.ย.',
+      'กรกฎาคม': 'ก.ค.',
+      'สิงหาคม': 'ส.ค.',
+      'กันยายน': 'ก.ย.',
+      'ตุลาคม': 'ต.ค.',
+      'พฤศจิกายน': 'พ.ย.',
+      'ธันวาคม': 'ธ.ค.',
+    };
+
+    String? monthShort;
+    for (final entry in monthMap.entries) {
+      if (text.contains(entry.key)) {
+        monthShort = entry.value;
+        break;
+      }
+    }
+
+    final yearMatch = RegExp(r'25\d{2}').firstMatch(text);
+    final year = yearMatch?.group(0);
+
+    if (monthShort == null || year == null) return null;
+
+    final List<int> days = [];
+
+    // 🔹 CASE 1: มีคำว่า "วันที่" (หลายครั้ง / หลายวัน)
+    if (text.contains('วันที่')) {
+      final sections = RegExp(r'วันที่\s*([^\n]+)').allMatches(text);
+
+      for (final s in sections) {
+        final part = s.group(1)!;
+        final matches = RegExp(r'\b\d{1,2}\b').allMatches(part);
+        for (final m in matches) {
+          final d = int.tryParse(m.group(0)!);
+          if (d != null && d >= 1 && d <= 31) {
+            days.add(d);
+          }
+        }
+      }
+    }
+    // 🔹 CASE 2: วันเดียว เช่น "20 พฤศจิกายน 2568"
+    else {
+      final parts = text.trim().split(RegExp(r'\s+'));
+      final d = int.tryParse(parts.first);
+      if (d != null) {
+        days.add(d);
+      }
+    }
+
+    if (days.isEmpty) return null;
+
+    days.sort();
+    final startDay = days.first;
+    final endDay = days.last;
+
+    return {
+      'dayRange': startDay == endDay ? '$startDay' : '$startDay–$endDay',
+      'monthYear': '$monthShort $year',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -163,8 +279,28 @@ class _HomePageState extends State<HomePage> {
                 fit: BoxFit.cover,
               )
             : ColorFiltered(
-                colorFilter:
-                    ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                colorFilter: ColorFilter.matrix([
+                  0.2126,
+                  0.7152,
+                  0.0722,
+                  0,
+                  0,
+                  0.2126,
+                  0.7152,
+                  0.0722,
+                  0,
+                  0,
+                  0.2126,
+                  0.7152,
+                  0.0722,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                ]),
                 child: Image.asset(
                   "assets/images/BG.png",
                   height: MediaQuery.of(context).size.height,
@@ -405,15 +541,7 @@ class _HomePageState extends State<HomePage> {
                   //     const SizedBox(width: 10),
                   //     GestureDetector(
                   //       onTap: () {
-                  //         // Fluttertoast.showToast(
-                  //         //     msg: '''ยังไม่เปิดให้ใช้บริการ''');
                   //         widget.changePage!(3);
-                  //         // Navigator.push(
-                  //         //   context,
-                  //         //   MaterialPageRoute(
-                  //         //     builder: (context) => NotificationBookingPage(),
-                  //         //   ),
-                  //         // );
                   //       },
                   //       child: Consumer<CounterNotifier>(
                   //         builder: (context, counterNotifier, child) {
@@ -811,10 +939,29 @@ class _HomePageState extends State<HomePage> {
                                                     )
                                                   : ColorFiltered(
                                                       colorFilter:
-                                                          ColorFilter.mode(
-                                                        Colors.grey,
-                                                        BlendMode.saturation,
-                                                      ),
+                                                          const ColorFilter
+                                                              .matrix([
+                                                        0.2126,
+                                                        0.7152,
+                                                        0.0722,
+                                                        0,
+                                                        0,
+                                                        0.2126,
+                                                        0.7152,
+                                                        0.0722,
+                                                        0,
+                                                        0,
+                                                        0.2126,
+                                                        0.7152,
+                                                        0.0722,
+                                                        0,
+                                                        0,
+                                                        0,
+                                                        0,
+                                                        0,
+                                                        1,
+                                                        0,
+                                                      ]),
                                                       child: Image.network(
                                                         item['imageUrl'],
                                                         fit: BoxFit.cover,
@@ -895,7 +1042,6 @@ class _HomePageState extends State<HomePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Row 1
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -983,6 +1129,21 @@ class _HomePageState extends State<HomePage> {
                                   child: columnButton(
                                     MyApp.themeNotifier.value ==
                                             ThemeModeThird.light
+                                        ? 'assets/images/2024/service.png'
+                                        : MyApp.themeNotifier.value ==
+                                                ThemeModeThird.dark
+                                            ? 'assets/images/2024/service_d.png'
+                                            : 'assets/images/2024/serviced-y.png',
+                                    'e-service',
+                                    type: 'serviceforyou',
+                                    code: 'e-service',
+                                  ),
+                                ),
+                                SizedBox(width: 16),
+                                Expanded(
+                                  child: columnButton(
+                                    MyApp.themeNotifier.value ==
+                                            ThemeModeThird.light
                                         ? 'assets/images/report_problem.png'
                                         : MyApp.themeNotifier.value ==
                                                 ThemeModeThird.dark
@@ -993,16 +1154,196 @@ class _HomePageState extends State<HomePage> {
                                     code: 'report',
                                   ),
                                 ),
-                                SizedBox(width: 16),
-                                Expanded(
-                                  child: SizedBox(),
-                                ),
                                 Expanded(
                                   child: SizedBox(),
                                 ),
                               ],
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'ตารางฝึกอบรม',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(context).custom.b325f8_w_fffd57,
+                              ),
+                            ),
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => TrainingAll(
+                                        items: training,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  'ดูทั้งหมด',
+                                  style: TextStyle(
+                                    color: Theme.of(context)
+                                        .custom
+                                        .b325f8_w_fffd57,
+                                  ),
+                                )),
+                          ],
+                        ),
+                        SizedBox(
+                          height: 150,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
+                            itemCount: training.length,
+                            itemBuilder: (context, index) {
+                              final item = training[index];
+                              // final date =
+                              //     formatThaiDateFromApi(item['docDate']);
+                              final date = summarizeThaiTrainingDate(
+                                  item['trainingDate']);
+
+                              // print('===================> ${item['docDate']}');
+
+                              return Container(
+                                width: 280,
+                                margin: const EdgeInsets.only(right: 16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.15),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    /// DATE
+                                    Expanded(
+                                      flex: 3,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: const Color(
+                                              0xFFEDE7F6), // ม่วงอ่อน
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            bottomLeft: Radius.circular(16),
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              date?['dayRange'] ?? '',
+                                              style: const TextStyle(
+                                                fontSize: 36,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.purple,
+                                              ),
+                                            ),
+                                            Text(
+                                              date?['monthYear'] ?? '',
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.purple,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+
+                                    /// CONTENT
+                                    Expanded(
+                                      flex: 5,
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            12, 12, 12, 10),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            /// title
+                                            Text(
+                                              item['title'],
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+
+                                            const Spacer(),
+
+                                            /// button
+                                            Align(
+                                              alignment: Alignment.bottomLeft,
+                                              child: GestureDetector(
+                                                onTap: () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          TrainingDetailPage(
+                                                              item: item),
+                                                    ),
+                                                  );
+                                                },
+                                                child: Container(
+                                                  height: 32,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    border: Border.all(
+                                                        color: MyApp.themeNotifier
+                                                                    .value ==
+                                                                ThemeModeThird
+                                                                    .light
+                                                            ? Theme.of(context)
+                                                                .primaryColor
+                                                            : Colors.black),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      'ดูเพิ่มเติม',
+                                                      style: TextStyle(
+                                                          fontSize: 13,
+                                                          color: MyApp.themeNotifier
+                                                                      .value ==
+                                                                  ThemeModeThird
+                                                                      .light
+                                                              ? Theme.of(
+                                                                      context)
+                                                                  .primaryColor
+                                                              : Colors.black),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                         ),
                         const SizedBox(height: 20),
                         Text(
@@ -1768,10 +2109,28 @@ class _HomePageState extends State<HomePage> {
                             fit: BoxFit.cover,
                           )
                     : ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                          Colors.grey,
-                          BlendMode.saturation,
-                        ),
+                        colorFilter: const ColorFilter.matrix([
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          1,
+                          0,
+                        ]),
                         child: Image.network(
                           model?['course_Thumbnail_Url'],
                           height: 120,
@@ -1920,8 +2279,28 @@ class _HomePageState extends State<HomePage> {
                 // เพิ่ม ClipRRect ตรงนี้
                 borderRadius: BorderRadius.circular(15),
                 child: ColorFiltered(
-                  colorFilter:
-                      ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  colorFilter: const ColorFilter.matrix([
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                  ]),
                   child: Image.network(
                     image,
                     height: 50,
@@ -1967,7 +2346,7 @@ class _HomePageState extends State<HomePage> {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-  void _callOpenPage(param) {
+  Future<void> _callOpenPage(param) async {
     if (param == 'devcourse') {
       Navigator.push(
         context,
@@ -2063,6 +2442,11 @@ class _HomePageState extends State<HomePage> {
       //     ),
       //   ),
       // );
+    } else if (param == "e-service") {
+      final uri = Uri.parse('http://202.139.216.173/e-service.php');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
     }
     // else if (param == 'knowledge') {
     //   widget.changePage!(2);

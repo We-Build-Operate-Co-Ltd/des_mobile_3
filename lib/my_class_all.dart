@@ -40,7 +40,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
     'คอร์สสำเร็จ',
   ];
   List<dynamic> _cateTypeList = [
-    'คอร์สแนะนำ',
+    'คอร์สทั้งหมด',
     'คอร์สภายนอก',
   ];
 
@@ -233,7 +233,28 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
               fit: BoxFit.cover,
               colorFilter: MyApp.themeNotifier.value == ThemeModeThird.light
                   ? null
-                  : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  : ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
             ),
           ),
         ),
@@ -710,7 +731,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
       children: [
         textSearch != '' ? _test2() : Container(),
         Text(
-          'คอร์​สแนะนำ',
+          'คอร์​สทั้งหมด',
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: 15,
@@ -1113,8 +1134,28 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
                             fit: BoxFit.cover,
                           )
                     : ColorFiltered(
-                        colorFilter:
-                            ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                        colorFilter: ColorFilter.matrix([
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0.2126,
+                          0.7152,
+                          0.0722,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0,
+                          1,
+                          0,
+                        ]),
                         child: (model?['thumbnailLink'] ?? '') != ''
                             ? Image.network(
                                 model['thumbnailLink'],
@@ -1564,8 +1605,28 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
                 // เพิ่ม ClipRRect ตรงนี้
                 borderRadius: BorderRadius.circular(15),
                 child: ColorFiltered(
-                  colorFilter:
-                      ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                  colorFilter: ColorFilter.matrix([
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                  ]),
                   child: Image.network(
                     image,
                     height: 50,

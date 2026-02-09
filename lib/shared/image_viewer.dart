@@ -268,6 +268,25 @@ int mapToRange(int value, int low, int high) {
   return value % len;
 }
 
+// class OffsetTransition extends AnimatedWidget {
+//   const OffsetTransition({
+//     Key? key,
+//     required Animation<Offset> offset,
+//     this.child,
+//   }) : super(key: key, listenable: offset);
+
+//   final Widget? child;
+
+//   get offset => listenable;
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Transform.translate(
+//       offset: offset.value,
+//       child: child,
+//     );
+//   }
+// }
 class OffsetTransition extends AnimatedWidget {
   const OffsetTransition({
     Key? key,
@@ -277,12 +296,14 @@ class OffsetTransition extends AnimatedWidget {
 
   final Widget? child;
 
-  get offset => listenable;
+  Animation<Offset> get offset => listenable as Animation<Offset>;
 
   @override
   Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: offset.value,
+    final value = offset.value;
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()..translate(value.dx, value.dy),
       child: child,
     );
   }

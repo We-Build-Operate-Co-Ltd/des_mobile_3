@@ -76,10 +76,31 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   image: DecorationImage(
                     image: AssetImage("assets/images/BG.png"),
                     fit: BoxFit.cover,
-                    colorFilter: MyApp.themeNotifier.value ==
-                            ThemeModeThird.light
-                        ? null
-                        : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                    colorFilter:
+                        MyApp.themeNotifier.value == ThemeModeThird.light
+                            ? null
+                            : ColorFilter.matrix([
+                                0.2126,
+                                0.7152,
+                                0.0722,
+                                0,
+                                0,
+                                0.2126,
+                                0.7152,
+                                0.0722,
+                                0,
+                                0,
+                                0.2126,
+                                0.7152,
+                                0.0722,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                              ]),
                   ),
                 ),
               ),

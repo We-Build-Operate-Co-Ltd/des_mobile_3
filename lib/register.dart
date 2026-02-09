@@ -29,8 +29,7 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
-
-  String _passwordStringValidate = '';
+  final _formKeycheckdup = GlobalKey<FormState>();
 
   final txtUsername = TextEditingController();
   final txtPassword = TextEditingController();
@@ -38,6 +37,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final txtFirstName = TextEditingController();
   final txtLastName = TextEditingController();
   final txtPhone = TextEditingController();
+  final txtcheckdup = TextEditingController();
   final txtEmail = TextEditingController();
   final txtPrefixName = TextEditingController();
 
@@ -52,13 +52,24 @@ class _RegisterPageState extends State<RegisterPage> {
     {'key': 'female', 'value': 'หญิง'},
     {'key': 'LGBTQ+', 'value': 'LGBTQ+'},
   ];
-  List<dynamic> _ageRangeList = [
-    {'code': '1', 'title': 'ต่ำกว่า 15 ปี', 'value': 'ต่ำกว่า 15 ปี'},
-    {'code': '2', 'title': '18 - 24 ปี', 'value': '18 - 24 ปี'},
-    {'code': '3', 'title': '25 - 54 ปี', 'value': '25 - 54 ปี'},
-    {'code': '4', 'title': '55 - 64 ปี', 'value': '55 - 64 ปี'},
-    {'code': '5', 'title': '65 ปีขึ้นไป', 'value': '65 ปีขึ้นไป'},
+  List<dynamic> _ageRangeList = [];
+
+  List<dynamic> _disability = [
+    {
+      'key': '1',
+      'value': 'มี',
+    },
+    {
+      'key': '2',
+      'value': 'ไม่มี',
+    },
   ];
+  List<dynamic> _disabilitytype = [];
+  List<int> _selectedDisabilityIds = [];
+
+  List<dynamic> _objectives = [];
+  List<int> _selectObjectives = [];
+
   List<dynamic> _typeuser = [
     {
       'key': '',
@@ -73,6 +84,8 @@ class _RegisterPageState extends State<RegisterPage> {
       'value': 'เจ้ากน้าที่ศูนย์',
     },
   ];
+
+  List<dynamic> province = [];
 
   List<dynamic> _careerList = [
     {
@@ -169,9 +182,11 @@ class _RegisterPageState extends State<RegisterPage> {
     },
   ];
 
-  String _gender = 'ชาย';
-  String _ageRange = '15-20 ปี';
+  String _gender = '';
+
+  String _disabilityRang = '';
   String _careerSelected = '';
+  int? provinceSelect;
   String __typeuserSelected = '';
   String _favoriteSelected = '';
 
@@ -184,6 +199,10 @@ class _RegisterPageState extends State<RegisterPage> {
     _scrollController = ScrollController();
     _setDataFromThridParty();
     _callReadConfigRegister();
+    _AgeRangeList();
+    _Province();
+    _Disabilitytype();
+    _Objectives();
     super.initState();
     _clearData();
   }
@@ -196,6 +215,7 @@ class _RegisterPageState extends State<RegisterPage> {
     txtPassword.dispose();
     txtConPassword.dispose();
     txtPhone.dispose();
+    txtcheckdup.dispose();
     txtFirstName.dispose();
     txtLastName.dispose();
     switch (widget.category) {
@@ -237,7 +257,7 @@ class _RegisterPageState extends State<RegisterPage> {
             alignment: Alignment.bottomCenter,
             child: Container(
               padding:
-                  EdgeInsets.only(top: 25, left: 20, right: 25, bottom: 20),
+                  EdgeInsets.only(top: 25, left: 20, right: 20, bottom: 20),
               decoration: BoxDecoration(
                 color: MyApp.themeNotifier.value == ThemeModeThird.light
                     ? Colors.white
@@ -279,24 +299,27 @@ class _RegisterPageState extends State<RegisterPage> {
                             ),
                           ),
                           SizedBox(width: 10),
-                          Text(
-                            'สมัครสมาชิก',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w500,
-                              color: MyApp.themeNotifier.value ==
-                                      ThemeModeThird.light
-                                  ? Color(0xFFB325F8)
-                                  : MyApp.themeNotifier.value ==
-                                          ThemeModeThird.dark
-                                      ? Colors.white
-                                      : Color(0xFFFFFD57),
+                          Expanded(
+                            child: Text(
+                              'สมัครสมาชิก\n(สำหรับประชาชนทั่วไป)',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w500,
+                                color: MyApp.themeNotifier.value ==
+                                        ThemeModeThird.light
+                                    ? Color(0xFFB325F8)
+                                    : MyApp.themeNotifier.value ==
+                                            ThemeModeThird.dark
+                                        ? Colors.white
+                                        : Color(0xFFFFFD57),
+                              ),
+                              maxLines: 2,
                             ),
                           ),
                         ],
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(left: 55),
+                        padding: const EdgeInsets.only(left: 55.0, top: 5),
                         child: Text(
                           'กรุณากรอกข้อมูลด้านล่างให้ครบเพื่อสมัครสมาชิก',
                           style: TextStyle(
@@ -306,6 +329,47 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                         ),
                       ),
+                      SizedBox(height: 10),
+                      Form(
+                        key: _formKeycheckdup,
+                        child: TextFormField(
+                          controller: txtcheckdup,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(13),
+                          ],
+                          decoration: _decorationRegisterMember(
+                            context,
+                            hintText: 'รหัสประจำตัวประชาชน',
+                          ),
+                          onChanged: (value) {
+                            if (value.length == 13) {
+                              _checkdup(value);
+                            } else {
+                              setState(() {
+                                _ischeckdup = null;
+                              });
+                            }
+                          },
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'กรุณากรอกเลขบัตรประชาชน';
+                            }
+
+                            if (value.length != 13) {
+                              return 'กรุณากรอกให้ครบ 13 หลัก';
+                            }
+
+                            if (_ischeckdup == true) {
+                              return 'เลขบัตรประชาชนนี้มีอยู่ในระบบแล้ว';
+                            }
+
+                            return null;
+                          },
+                        ),
+                      ),
+                      SizedBox(height: 10),
                       Form(
                         key: _formKey,
                         child: Column(
@@ -440,7 +504,48 @@ class _RegisterPageState extends State<RegisterPage> {
                                 }
                               },
                             ),
-
+                            SizedBox(height: 10),
+                            TextFormField(
+                              controller: txtFirstName,
+                              decoration: _decorationRegisterMember(
+                                context,
+                                hintText: 'ชื่อ',
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'Kanit',
+                                color: Theme.of(context).custom.b_W_fffd57,
+                              ),
+                              cursorColor:
+                                  Theme.of(context).custom.b325f8_w_fffd57,
+                              validator: (model) {
+                                if (model!.isEmpty) {
+                                  return 'กรุณากรอกชื่อ.';
+                                } else {
+                                  return null;
+                                }
+                              },
+                            ),
+                            SizedBox(height: 10),
+                            TextFormField(
+                              controller: txtLastName,
+                              decoration: _decorationRegisterMember(
+                                context,
+                                hintText: 'นามสกุล',
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'Kanit',
+                                color: Theme.of(context).custom.b_W_fffd57,
+                              ),
+                              cursorColor:
+                                  Theme.of(context).custom.b325f8_w_fffd57,
+                              validator: (model) {
+                                if (model!.isEmpty) {
+                                  return 'กรุณากรอกนามสกุล.';
+                                } else {
+                                  return null;
+                                }
+                              },
+                            ),
                             if (configRegister.toString() == "1")
                               SizedBox(height: 10),
                             if (configRegister.toString() == "1")
@@ -453,48 +558,19 @@ class _RegisterPageState extends State<RegisterPage> {
                                   });
                                 },
                               ),
-
-                            // TextFormField(
-                            //   controller: txtFirstName,
-                            //   decoration: _decorationRegisterMember(
-                            //     context,
-                            //     hintText: 'ชื่อ',
-                            //   ),
-                            //   style: TextStyle(
-                            //     fontFamily: 'Kanit',
-                            //     color: Theme.of(context).custom.b_W_fffd57,
-                            //   ),
-                            //   cursorColor:
-                            //       Theme.of(context).custom.b325f8_w_fffd57,
-                            //   validator: (model) {
-                            //     if (model!.isEmpty) {
-                            //       return 'กรุณากรอกชื่อ.';
-                            //     } else {
-                            //       return null;
-                            //     }
-                            //   },
-                            // ),
-                            // SizedBox(height: 10),
-                            // TextFormField(
-                            //   controller: txtLastName,
-                            //   decoration: _decorationRegisterMember(
-                            //     context,
-                            //     hintText: 'นามสกุล',
-                            //   ),
-                            //   style: TextStyle(
-                            //     fontFamily: 'Kanit',
-                            //     color: Theme.of(context).custom.b_W_fffd57,
-                            //   ),
-                            //   cursorColor:
-                            //       Theme.of(context).custom.b325f8_w_fffd57,
-                            //   validator: (model) {
-                            //     if (model!.isEmpty) {
-                            //       return 'กรุณากรอกนามสกุล.';
-                            //     } else {
-                            //       return null;
-                            //     }
-                            //   },
-                            // ),
+                            SizedBox(height: 10),
+                            _dropdown1(
+                              data: province,
+                              value: provinceSelect,
+                              hint: 'โปรดเลือกจังหวัด',
+                              onChanged: (value) {
+                                setState(() {
+                                  provinceSelect = value;
+                                  print(
+                                      '====provinceSelect===>> ${provinceSelect}');
+                                });
+                              },
+                            ),
                             SizedBox(height: 10),
                             if (configRegister.toString() == "1")
                               Text(
@@ -525,7 +601,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               SizedBox(height: 20),
                             if (configRegister.toString() == "1")
                               Text(
-                                'ช่วงอายุ',
+                                'ช่วงอายุ ',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -546,20 +622,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                       .toList(),
                                 ),
                               ),
-                            // if (configRegister.toString() == "1")
-                            //   SizedBox(height: 10),
-                            // if (configRegister.toString() == "1")
-                            // Text(
-                            //   'อาชีพ',
-                            //   style: TextStyle(
-                            //     fontSize: 13,
-                            //     fontWeight: FontWeight.w500,
-                            //     color: Theme.of(context).custom.b_W_fffd57,
-                            //   ),
-                            // ),
                             SizedBox(height: 10),
                             Text(
-                              'สิ่งที่สนใจ',
+                              'ประเภทความพิการ ',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -567,7 +632,32 @@ class _RegisterPageState extends State<RegisterPage> {
                               ),
                             ),
                             SizedBox(height: 10),
-                            _buildFavorites(),
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                runSpacing: 11,
+                                spacing: 8,
+                                children: _disability
+                                    .map<Widget>(
+                                        (dynamic e) => _radiodisability(e))
+                                    .toList(),
+                              ),
+                            ),
+                            SizedBox(height: 15),
+                            _disabilityRang == "1"
+                                ? _checkboxdisabilitytype()
+                                : SizedBox(),
+                            SizedBox(height: 10),
+                            Text(
+                              'วัตถุประสงค์ ',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context).custom.b_W_fffd57,
+                              ),
+                            ),
+                            SizedBox(height: 10),
+                            _checkboxobjectives(),
                           ],
                         ),
                       ),
@@ -625,21 +715,30 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _buildFavorites() {
+  Widget _checkboxdisabilitytype() {
     return ListView.separated(
-      shrinkWrap: true,
       padding: EdgeInsets.zero,
-      physics: ClampingScrollPhysics(),
-      itemCount: _favoriteList.length,
+      shrinkWrap: true,
+      physics: const ClampingScrollPhysics(),
+      itemCount: _disabilitytype.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (_, __) => GestureDetector(
-        onTap: () {
-          setState(() {
-            _favoriteList[__]['selected'] = !_favoriteList[__]['selected'];
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+      itemBuilder: (context, index) {
+        final item = _disabilitytype[index];
+        final int id = item['disabilityId'];
+        final bool isSelected = _selectedDisabilityIds.contains(id);
+
+        return InkWell(
+          onTap: () {
+            setState(() {
+              if (isSelected) {
+                _selectedDisabilityIds.remove(id);
+              } else {
+                _selectedDisabilityIds.add(id);
+              }
+            });
+            print(
+                "==========+>> selectedDisabilityIds : ${_selectedDisabilityIds}");
+          },
           child: Row(
             children: [
               Container(
@@ -652,31 +751,93 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   borderRadius: BorderRadius.circular(2),
                 ),
-                child: Container(
-                  margin: EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      color: _favoriteList[__]['selected']
-                          ? Theme.of(context).custom.b325f8_w_fffd57
-                          : Theme.of(context).custom.w_b_b),
-                ),
+                child: isSelected
+                    ? Container(
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).custom.b325f8_w_fffd57,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      )
+                    : null,
               ),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${_favoriteList[__]['value']}',
+                  item['nameTh'],
                   style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context).custom.b_W_fffd57,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               )
             ],
           ),
-        ),
-      ),
+        );
+      },
+    );
+  }
+
+  Widget _checkboxobjectives() {
+    return ListView.separated(
+      padding: EdgeInsets.zero,
+      shrinkWrap: true,
+      physics: const ClampingScrollPhysics(),
+      itemCount: _objectives.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final item = _objectives[index];
+        final int id = item['objectiveId'];
+        final bool isSelected = _selectObjectives.contains(id);
+
+        return InkWell(
+          onTap: () {
+            setState(() {
+              if (isSelected) {
+                _selectObjectives.remove(id);
+              } else {
+                _selectObjectives.add(id);
+              }
+            });
+
+            print("==========+>> _selectObjectives : ${_selectObjectives}");
+          },
+          child: Row(
+            children: [
+              Container(
+                height: 20,
+                width: 20,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    width: 1,
+                    color: Theme.of(context).custom.b325f8_w_fffd57,
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: isSelected
+                    ? Container(
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).custom.b325f8_w_fffd57,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  item['objectiveNameTh'],
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).custom.b_W_fffd57,
+                  ),
+                ),
+              )
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -692,9 +853,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 if (configRegister.toString() == "0") {
                   setState(() {
-                    _gender = 'male';
-                    _ageRange = '3';
-                    _careerSelected = '10';
+                    // _gender = 'male';
+                    // _ageRange = '3';
+                    // _careerSelected = '10';
                     // favorites = '';
                   });
                 }
@@ -704,12 +865,13 @@ class _RegisterPageState extends State<RegisterPage> {
                   return;
                 }
 
-                if (_favoriteList.any((element) => element['selected'])) {
-                  _submitRegister();
-                } else {
-                  Fluttertoast.showToast(msg: 'กรุณาเลือกสิ่งที่สนใจ');
-                  return;
-                }
+                // if (_favoriteList.any((element) => element['selected'])) {
+                //   _submitRegister();
+                // } else {
+                //   Fluttertoast.showToast(msg: 'กรุณาเลือกสิ่งที่สนใจ');
+                //   return;
+                // }
+                _submitRegister();
               }
             }
           },
@@ -793,12 +955,63 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _radioAgeRange(dynamic value) {
+  Map<String, dynamic>? _selectedAgeRange;
+
+  Widget _radioAgeRange(Map<String, dynamic> value) {
+    final bool isSelected = _selectedAgeRange != null &&
+        _selectedAgeRange!['recordId'] == value['recordId'];
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedAgeRange = value;
+          print(_selectedAgeRange!['recordId']);
+          print(_selectedAgeRange!['ageRangeText']);
+        });
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 20,
+            width: 20,
+            decoration: BoxDecoration(
+              border: Border.all(
+                width: 1,
+                color: Theme.of(context).custom.b325f8_w_fffd57,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Container(
+              margin: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected
+                    ? Theme.of(context).custom.b325f8_w_fffd57
+                    : Colors.transparent,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            value['ageRangeText'],
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).custom.b_W_fffd57,
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _radiodisability(dynamic value) {
     return SizedBox(
       child: GestureDetector(
         onTap: () {
           setState(() {
-            _ageRange = value['code'];
+            print('-----_radiodisability--->>   ${value['key']}');
+            _disabilityRang = value['key'].toString();
           });
         },
         child: Row(
@@ -818,7 +1031,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 margin: EdgeInsets.all(4),
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _ageRange == value['code']
+                    color: _disabilityRang == value['key'].toString()
                         ? Theme.of(context).custom.b325f8_w_fffd57
                         : Theme.of(context).custom.w_b_b),
               ),
@@ -894,6 +1107,54 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
+  _dropdown1({
+    required List<dynamic> data,
+    required int? value,
+    required Function(int?) onChanged,
+    String hint = 'โปรดเลือก',
+  }) {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Theme.of(context).custom.w_b_b,
+        borderRadius: BorderRadius.circular(7),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 4,
+            color: Color(0x40F3D2FF),
+            offset: Offset(0, 4),
+          )
+        ],
+      ),
+      child: DropdownButtonFormField<int>(
+        decoration: _decorationRegisterMember(context),
+        isExpanded: true,
+        value: value, // 👈 ต้องเป็น null ตอนยังไม่เลือก
+        hint: Text(
+          hint,
+          style: TextStyle(
+            fontSize: 14,
+            color: Theme.of(context).custom.b_W_fffd57.withOpacity(0.6),
+          ),
+        ),
+        dropdownColor: Theme.of(context).custom.w_b_b,
+        onChanged: onChanged,
+        items: data.map<DropdownMenuItem<int>>((item) {
+          return DropdownMenuItem<int>(
+            value: item['value'],
+            child: Text(
+              item['label'],
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(context).custom.b_W_fffd57,
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
   Future<StatusDuplicate> _checkDuplicateEmail() async {
     try {
       Response<bool?> response = await Dio().get(
@@ -931,9 +1192,42 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
+  bool? _ischeckdup;
+  bool _isChecking = false;
+
+  Future<void> _checkdup(String idCard) async {
+    if (idCard.length != 13) return;
+
+    setState(() {
+      _isChecking = true;
+    });
+
+    try {
+      final response = await Dio().get<bool>(
+        '$bdeURL/api/user/verify/checkdup/$idCard',
+      );
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _ischeckdup = response.data; // ✅ แก้ตรงนี้
+        });
+        _formKeycheckdup.currentState?.validate();
+
+        print('---_ischeckdup-->>  : $_ischeckdup');
+      }
+    } catch (e) {
+      print(e);
+    } finally {
+      setState(() {
+        _isChecking = false;
+      });
+    }
+  }
+
   Future<dynamic> _submitRegister() async {
     try {
-      logD('start register');
+      logD('start _submitRegister');
+
       setState(() => _loading = true);
 
       // // check duplicate email.
@@ -972,16 +1266,16 @@ class _RegisterPageState extends State<RegisterPage> {
         return;
       }
 
-      var favorites = '';
-      _favoriteList.forEach((e) {
-        if (e['selected']) {
-          if (favorites.isEmpty) {
-            favorites = favorites + e['key'];
-          } else {
-            favorites = favorites + ',' + e['key'];
-          }
-        }
-      });
+      // var favorites = '';
+      // _favoriteList.forEach((e) {
+      //   if (e['selected']) {
+      //     if (favorites.isEmpty) {
+      //       favorites = favorites + e['key'];
+      //     } else {
+      //       favorites = favorites + ',' + e['key'];
+      //     }
+      //   }
+      // });
 
       var criteria = {
         'email': txtEmail.text,
@@ -990,14 +1284,13 @@ class _RegisterPageState extends State<RegisterPage> {
         'firstName': txtFirstName.text,
         'lastName': txtLastName.text,
         'sex': _gender,
-        'age': int.parse(_ageRange),
-        'ageRange': _ageRangeList
-            .firstWhere((element) => element['code'] == _ageRange)['title'],
+        'age': _selectedAgeRange?['recordId'],
+        'ageRange': _selectedAgeRange?['ageRangeText'],
         'username': widget.category.isNotEmpty
             ? widget.model['username']
             : txtEmail.text,
-        'career': _careerSelected,
-        'favorites': favorites,
+        'career': _careerSelected.toString(),
+        // 'favorites': favorites,
         'facebookID': widget.model?['facebookID'] ?? '',
         'appleID': "",
         'lineID': widget.model?['lineID'] ?? '',
@@ -1009,10 +1302,17 @@ class _RegisterPageState extends State<RegisterPage> {
         'birthDay': "",
         'status': "N",
         'platform': Platform.operatingSystem.toString(),
-        'countUnit': "[]",
+        // 'countUnit': "[]",
+        "idcard": txtcheckdup.text,
+        "disabilityList": _selectedDisabilityIds,
+        "objectivesList": _selectObjectives,
+        "provinceCode": provinceSelect.toString()
       };
 
-      logWTF(criteria);
+      print('*********************************');
+      // logWTF(criteria);
+      print(jsonEncode(criteria));
+      print('*********************************');
 
       setState(() => _loading = false);
       await ManageStorage.createSecureStorage(
@@ -1216,7 +1516,84 @@ class _RegisterPageState extends State<RegisterPage> {
     });
   }
 
-//
+  _AgeRangeList() async {
+    var dio = Dio();
+
+    var response = await dio.request(
+      '${bdeURL}/api/masterdata/users/age',
+      options: Options(
+        method: 'GET',
+      ),
+    );
+
+    if (response.statusCode == 200) {
+      print(json.encode(response.data));
+      setState(() {
+        _ageRangeList = response.data;
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
+
+  _Province() async {
+    var dio = Dio();
+    var response = await dio.request(
+      '$bdeURL/api/masterdata/changwat',
+      options: Options(
+        method: 'GET',
+      ),
+    );
+
+    if (response.statusCode == 200) {
+      print(json.encode(response.data));
+      setState(() {
+        province = response.data;
+        print('=====province======>>  : ${province}');
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
+
+  _Disabilitytype() async {
+    var dio = Dio();
+    var response = await dio.request(
+      '$bdeURL/api/masterdata/disabilitytype',
+      options: Options(
+        method: 'GET',
+      ),
+    );
+
+    if (response.statusCode == 200) {
+      print(json.encode(response.data));
+      setState(() {
+        _disabilitytype = response.data;
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
+
+  _Objectives() async {
+    var dio = Dio();
+    var response = await dio.request(
+      '$bdeURL/api/masterdata/objectives',
+      options: Options(method: 'GET'),
+    );
+
+    if (response.statusCode == 200) {
+      print(json.encode(response.data));
+
+      setState(() {
+        _objectives = response.data
+            .where((e) => e['userTypeId'] == null || e['userTypeId'] == 0)
+            .toList(); // ✅ สำคัญมาก
+      });
+    } else {
+      print(response.statusMessage);
+    }
+  }
 }
 
 enum StatusDuplicate { pass, fail, error }

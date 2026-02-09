@@ -92,7 +92,7 @@ dependencies:
   table_calendar: ^3.0.3
   # twitter_login: ^4.4.2
   url_launcher: ^6.1.6
-  webview_flutter: ^4.13.0
+ 
   connectivity_plus: ^5.0.2
   top_modal_sheet: ^2.1.0
   share_plus: ^11.0.0
@@ -101,6 +101,9 @@ dependencies:
   flutter_new_badger: ^1.1.1
   flutter_widget_from_html: ^0.16.1
   cached_network_image: ^3.4.1
+  open_filex: ^4.7.0
+
+
 
 dev_dependencies:
   flutter_test:

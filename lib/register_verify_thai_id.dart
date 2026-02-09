@@ -48,8 +48,14 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
   _getUserData() async {
     var value = await ManageStorage.read('tempRegister') ?? '';
     var result = json.decode(value);
+    print('====>> value : ${value.runtimeType}');
+    print(result.runtimeType);
+
     setState(() {
       _userData = result;
+
+      print('############# _userData ############');
+      print(' $_userData ');
     });
   }
 
@@ -373,12 +379,14 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
       var res = await dio.post(
         'https://imauth.bora.dopa.go.th/api/v2/oauth2/token/',
         // data: formData,
+
         data: {
           "grant_type": "authorization_code",
           // "redirect_uri": "https://decms.dcc.bde.go.th/auth",
           "redirect_uri": 'https://dlapp.we-builds.com/dcc-thaid',
           "code": _thiaDCode
         },
+
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',
@@ -389,12 +397,18 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
           },
         ),
       );
+      print('-----_thiaDCode----> ${_thiaDCode}');
+      print('------res---->  ${res.statusCode}');
 
       Map<String, dynamic> idData = JwtDecoder.decode(res.data['id_token']);
 
+      print('idData : ${idData}');
+
       _userData['hasThaiD'] = true; // ยืนยัน thaiD. = true;
+
+      // print(_userData['hasThaiD']);
       _userData['thaiID'] = {
-        'pid': idData['pid'],
+        'pid': idData['pid'].toString(),
         'name': '',
         'name_th': '',
         'birthdate': idData['birthdate'],
@@ -411,7 +425,7 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
       _userData['firstName'] = idData['given_name'];
       _userData['lastName'] = idData['family_name'];
       _userData['sex'] = idData['gender'];
-      _userData['idcard'] = idData['pid'];
+      _userData['idcard'] = idData['pid'].toString();
 
       _register();
     } catch (e) {
@@ -422,14 +436,16 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
   }
 
   _register() async {
+    // 🔥 normalize ตรงนี้
+    _userData['career'] = "${_userData['career']?.toString()}";
+    _userData['provinceCode'] = "${_userData['provinceCode']?.toString()}";
+
     try {
       var response = await Dio().post(
         '$server/dcc-api/m/Register/create',
         data: _userData,
       );
-
       setState(() {});
-
       if (response.statusCode == 200) {
         if (response.data['status'] == 'S') {
           Navigator.push(

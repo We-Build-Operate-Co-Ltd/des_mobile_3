@@ -299,8 +299,28 @@ class _BookingServiceSearchResultPageState
                               ),
                       )
                 : ColorFiltered(
-                    colorFilter:
-                        ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                    colorFilter: ColorFilter.matrix([
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
                     child: widget.mode == '1'
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(16),

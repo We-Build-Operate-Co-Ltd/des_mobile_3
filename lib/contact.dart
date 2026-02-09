@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:des/main.dart';
 import 'package:des/models/mock_data.dart';
+import 'package:des/shared/config.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -50,10 +51,31 @@ class _ContactPageState extends State<ContactPage> {
                     image: DecorationImage(
                       image: AssetImage("assets/images/BG.png"),
                       fit: BoxFit.cover,
-                      colorFilter: MyApp.themeNotifier.value ==
-                              ThemeModeThird.light
-                          ? null
-                          : ColorFilter.mode(Colors.grey, BlendMode.saturation),
+                      colorFilter:
+                          MyApp.themeNotifier.value == ThemeModeThird.light
+                              ? null
+                              : ColorFilter.matrix([
+                                  0.2126,
+                                  0.7152,
+                                  0.0722,
+                                  0,
+                                  0,
+                                  0.2126,
+                                  0.7152,
+                                  0.0722,
+                                  0,
+                                  0,
+                                  0.2126,
+                                  0.7152,
+                                  0.0722,
+                                  0,
+                                  0,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0,
+                                ]),
                     ),
                   ),
                   child: Container(
@@ -401,7 +423,7 @@ class _ContactPageState extends State<ContactPage> {
 
       var dio = Dio();
       var response = await dio.request(
-        'https://dcc.bde.go.th/dcc-api/api/DataManagement/GetCenterLocation?latitude=13.7981919&longitude=100.5602958',
+        '$bdeURL/api/DataManagement/GetCenterLocation?latitude=13.7981919&longitude=100.5602958',
         options: Options(
           method: 'GET',
         ),
