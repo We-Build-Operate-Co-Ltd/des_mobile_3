@@ -70,7 +70,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
   late List<dynamic> _modelTargetGroup;
   List<Map<String, dynamic>> bookingCat = [];
 
-  dynamic _model;
   String title = 'จองศูนย์';
   String titleSubmit = 'จองใช้บริการ';
   String _bookingTypeRefNo = '';
@@ -1744,7 +1743,6 @@ class _BookingServiceAddPageState extends State<BookingServiceAddPage> {
     _selectedYear = now.year + 543;
     _selectedMonth = now.month;
     _selectedDay = now.day;
-    _model = widget.model;
     _modelBookingCategory = [];
     _modelType = [
       {

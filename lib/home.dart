@@ -198,72 +198,102 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Map<String, String>? summarizeThaiTrainingDate(String? text) {
-    if (text == null || text.trim().isEmpty) return null;
-
+  Map<String, String>? summarizeTrainingDate({
+    required String? dateStart,
+    required String? dateEnd,
+    required String? trainingDate,
+  }) {
     const monthMap = {
-      'มกราคม': 'ม.ค.',
-      'กุมภาพันธ์': 'ก.พ.',
-      'มีนาคม': 'มี.ค.',
-      'เมษายน': 'เม.ย.',
-      'พฤษภาคม': 'พ.ค.',
-      'มิถุนายน': 'มิ.ย.',
-      'กรกฎาคม': 'ก.ค.',
-      'สิงหาคม': 'ส.ค.',
-      'กันยายน': 'ก.ย.',
-      'ตุลาคม': 'ต.ค.',
-      'พฤศจิกายน': 'พ.ย.',
-      'ธันวาคม': 'ธ.ค.',
+      1: 'ม.ค.',
+      2: 'ก.พ.',
+      3: 'มี.ค.',
+      4: 'เม.ย.',
+      5: 'พ.ค.',
+      6: 'มิ.ย.',
+      7: 'ก.ค.',
+      8: 'ส.ค.',
+      9: 'ก.ย.',
+      10: 'ต.ค.',
+      11: 'พ.ย.',
+      12: 'ธ.ค.',
     };
 
-    String? monthShort;
-    for (final entry in monthMap.entries) {
-      if (text.contains(entry.key)) {
-        monthShort = entry.value;
-        break;
+    DateTime? start;
+    DateTime? end;
+
+    /// 🔹 STEP 1: พยายาม parse จาก yyyyMMdd
+    DateTime? parseApiDate(String? value) {
+      if (value == null || value.length != 8) return null;
+
+      try {
+        final year = int.parse(value.substring(0, 4));
+        final month = int.parse(value.substring(4, 6));
+        final day = int.parse(value.substring(6, 8));
+
+        if (year < 1900) return null; // กันเคส 0202
+
+        return DateTime(year, month, day);
+      } catch (_) {
+        return null;
       }
     }
 
-    final yearMatch = RegExp(r'25\d{2}').firstMatch(text);
-    final year = yearMatch?.group(0);
+    start = parseApiDate(dateStart);
+    end = parseApiDate(dateEnd);
 
-    if (monthShort == null || year == null) return null;
+    /// 🔹 STEP 2: ถ้า API date เสีย → fallback ไป parse จาก trainingDate (ภาษาไทย)
+    if (start == null && trainingDate != null) {
+      final yearMatch = RegExp(r'25\d{2}').firstMatch(trainingDate);
+      final dayMatch = RegExp(r'\b\d{1,2}\b').firstMatch(trainingDate);
 
-    final List<int> days = [];
+      if (yearMatch != null && dayMatch != null) {
+        final thaiYear = int.parse(yearMatch.group(0)!);
+        final christianYear = thaiYear - 543;
 
-    // 🔹 CASE 1: มีคำว่า "วันที่" (หลายครั้ง / หลายวัน)
-    if (text.contains('วันที่')) {
-      final sections = RegExp(r'วันที่\s*([^\n]+)').allMatches(text);
+        const thaiMonths = {
+          'มกราคม': 1,
+          'กุมภาพันธ์': 2,
+          'มีนาคม': 3,
+          'เมษายน': 4,
+          'พฤษภาคม': 5,
+          'มิถุนายน': 6,
+          'กรกฎาคม': 7,
+          'สิงหาคม': 8,
+          'กันยายน': 9,
+          'ตุลาคม': 10,
+          'พฤศจิกายน': 11,
+          'ธันวาคม': 12,
+        };
 
-      for (final s in sections) {
-        final part = s.group(1)!;
-        final matches = RegExp(r'\b\d{1,2}\b').allMatches(part);
-        for (final m in matches) {
-          final d = int.tryParse(m.group(0)!);
-          if (d != null && d >= 1 && d <= 31) {
-            days.add(d);
+        int? month;
+
+        for (final entry in thaiMonths.entries) {
+          if (trainingDate.contains(entry.key)) {
+            month = entry.value;
+            break;
           }
+        }
+
+        if (month != null) {
+          final day = int.parse(dayMatch.group(0)!);
+          start = DateTime(christianYear, month, day);
+          end = start;
         }
       }
     }
-    // 🔹 CASE 2: วันเดียว เช่น "20 พฤศจิกายน 2568"
-    else {
-      final parts = text.trim().split(RegExp(r'\s+'));
-      final d = int.tryParse(parts.first);
-      if (d != null) {
-        days.add(d);
-      }
-    }
 
-    if (days.isEmpty) return null;
+    if (start == null) return null;
+    end ??= start;
 
-    days.sort();
-    final startDay = days.first;
-    final endDay = days.last;
+    final buddhistYear = start.year + 543;
+    final monthShort = monthMap[start.month];
+
+    if (monthShort == null) return null;
 
     return {
-      'dayRange': startDay == endDay ? '$startDay' : '$startDay–$endDay',
-      'monthYear': '$monthShort $year',
+      'dayRange':
+          start.day == end.day ? '${start.day}' : '${start.day}–${end.day}',
+      'monthYear': '$monthShort $buddhistYear',
     };
   }
 
@@ -1203,10 +1233,12 @@ class _HomePageState extends State<HomePage> {
                             itemCount: training.length,
                             itemBuilder: (context, index) {
                               final item = training[index];
-                              // final date =
-                              //     formatThaiDateFromApi(item['docDate']);
-                              final date = summarizeThaiTrainingDate(
-                                  item['trainingDate']);
+
+                              final date = summarizeTrainingDate(
+                                dateStart: item['dateStart'],
+                                dateEnd: item['dateEnd'],
+                                trainingDate: item['trainingDate'],
+                              );
 
                               // print('===================> ${item['docDate']}');
 

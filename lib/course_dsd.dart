@@ -4,6 +4,7 @@ import 'package:des/shared/theme_data.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ignore: must_be_immutable
 class CourseDsdPage extends StatefulWidget {
@@ -285,7 +286,9 @@ class _CourseDsdPageState extends State<CourseDsdPage> {
                                 )))),
                         DataCell(
                           InkWell(
-                            onTap: () {},
+                            onTap: () {
+                              launchURL(x);
+                            },
                             child: Container(
                               width: 100,
                               // padding: EdgeInsets.all(20),
@@ -436,6 +439,25 @@ class _CourseDsdPageState extends State<CourseDsdPage> {
       _modelDSDCouse.addAll(_tempModelDSDCouse.take(5));
       // _modelDSDCouse = _tempModelDSDCouse.take(5);
     });
+  }
+
+  void launchURL(Map<String, dynamic> course) async {
+    final uri = Uri.https(
+      'www.dsd.go.th',
+      '/DSD/EserviceWebRegister/TrainSkillCard',
+      {
+        'PERIOD': course['period'].toString(),
+        'TRAINING_ID': course['training_Id'],
+        'SITE': course['site'],
+        'NAME_THAI': course['course'],
+        'DATESTART': course['dsd_Start_Date'],
+        'ENDDATE': course['dsd_End_Date'],
+      },
+    );
+
+    // print(uri.toString());
+
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Widget _buildHead() {

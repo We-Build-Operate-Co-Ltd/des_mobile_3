@@ -3,16 +3,17 @@
 import 'package:des/course_eternal.dart';
 import 'package:des/my_course.dart';
 import 'package:des/my_course_success.dart';
-import 'package:des/shared/extension.dart';
+
 import 'package:des/shared/secure_storage.dart';
 import 'package:des/shared/theme_data.dart';
 import 'package:des/webview_inapp.dart';
 import 'package:des/widget/blinking_icon.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:get/state_manager.dart';
+
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:top_modal_sheet/top_modal_sheet.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'course_detail_new.dart';
 import 'course_dsd.dart';
 import 'shared/config.dart';
@@ -129,7 +130,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
   }
 
   _filter() async {
-    print('------------_>> $cateSearch');
+    // print('------------_>> $cateSearch');
     var temp = _tempModelRecommend.where((item) {
       final courseName = item['course_Name'].toString().toLowerCase();
       final searchText = textSearch.toString().toLowerCase();
@@ -202,6 +203,25 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
     setState(() {
       _modelDSDCouse = Future.value(response.data);
     });
+  }
+
+  void launchURL(Map<String, dynamic> course) async {
+    final uri = Uri.https(
+      'www.dsd.go.th',
+      '/DSD/EserviceWebRegister/TrainSkillCard',
+      {
+        'PERIOD': course['period'].toString(),
+        'TRAINING_ID': course['training_Id'],
+        'SITE': course['site'],
+        'NAME_THAI': course['course'],
+        'DATESTART': course['dsd_Start_Date'],
+        'ENDDATE': course['dsd_End_Date'],
+      },
+    );
+
+    // print(uri.toString());
+
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   _get_category() async {
@@ -1245,7 +1265,9 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
 
   containerDSDCouse(dynamic model) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        launchURL(model);
+      },
       child: Container(
         height: 250,
         width: 200,
