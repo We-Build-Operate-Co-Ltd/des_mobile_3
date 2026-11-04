@@ -67,8 +67,29 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (String url) {
+          // onPageFinished: (String url) {
+          //   print('Page finished loading: $url');
+          //   setState(() {
+          //     _isLoading = false;
+          //   });
+          // },
+          onPageFinished: (String url) async {
             print('Page finished loading: $url');
+
+            final result =
+                await _webViewController.runJavaScriptReturningResult("""
+    typeof BN.init
+  """);
+
+            print("BN.init = $result");
+
+            final bnType =
+                await _webViewController.runJavaScriptReturningResult("""
+    typeof BN
+  """);
+
+            print("BN = $bnType");
+
             setState(() {
               _isLoading = false;
             });
@@ -290,6 +311,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       String name = 'ศูนย์ดิจิทัลชุมชน';
       var shortToken = await _getShortToken(token);
 
+      print('----------> shortToken : ${shortToken}');
       if (shortToken == null || shortToken.isEmpty) {
         throw Exception('ไม่สามารถได้รับ token ได้');
       }
@@ -314,7 +336,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     <div id="bn-root"></div>
     <div
         class="bn-customerchat"
-        bot_id="65239937afe8b816d30878b6"
+        bot_id="6a421ee9cb0a0b181ef7b412" 
+        
         theme_color="#2F9E79"
         bot_logo="https://decms.dcc.bde.go.th/botnoi/mascot.png"
         bot_name="น้องตาโต"
@@ -395,6 +418,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   _getShortToken(String token) async {
     int retryCount = 3;
     for (int i = 0; i < retryCount; i++) {
+      print(
+        ResponseType.json,
+      );
       try {
         print('Attempting to get short token, attempt ${i + 1}');
         Response response = await Dio().get(
@@ -413,7 +439,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
         );
 
         print('Response status: ${response.statusCode}');
-        print('Response data: ${response.data}');
+        print('Response data : ${response.data}');
 
         if (response.statusCode == 200) {
           var shortToken = response.data['data'];
