@@ -453,7 +453,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => VerifyThaiIDNewPage(),
+            builder: (_) => VerifyThaiIDNewPage(), 
+         
           ),
         );
         // Navigator.push(

@@ -181,27 +181,27 @@ class _VerifyOTPPhoneInputPageState extends State<VerifyOTPPhoneInputPage> {
               onTap: () {
                 Navigator.pop(context);
               },
-           child: Container(
-            height: 35,
-            width: 35,
-            padding: EdgeInsets.all(5),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: MyApp.themeNotifier.value == ThemeModeThird.light
-                    ? Color(0xFFB325F8)
-                    : Colors.black,
-                border: Border.all(
-                  width: 1,
-                  style: BorderStyle.solid,
-                  color: MyApp.themeNotifier.value == ThemeModeThird.light
-                      ? Color(0xFFB325F8)
-                      : MyApp.themeNotifier.value == ThemeModeThird.dark
-                          ? Colors.white
-                          : Color(0xFFFFFD57),
-                )),
-            child: Image.asset(
-              'assets/images/back_arrow.png',
-            ),
+              child: Container(
+                height: 35,
+                width: 35,
+                padding: EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: MyApp.themeNotifier.value == ThemeModeThird.light
+                        ? Color(0xFFB325F8)
+                        : Colors.black,
+                    border: Border.all(
+                      width: 1,
+                      style: BorderStyle.solid,
+                      color: MyApp.themeNotifier.value == ThemeModeThird.light
+                          ? Color(0xFFB325F8)
+                          : MyApp.themeNotifier.value == ThemeModeThird.dark
+                              ? Colors.white
+                              : Color(0xFFFFFD57),
+                    )),
+                child: Image.asset(
+                  'assets/images/back_arrow.png',
+                ),
               ),
             ),
           ),
@@ -290,11 +290,11 @@ class _VerifyOTPPhoneInputPageState extends State<VerifyOTPPhoneInputPage> {
     try {
       Dio dio = Dio();
       dio.options.contentType = Headers.formUrlEncodedContentType;
-      dio.options.headers["api_key"] = "db88c29e14b65c9db353c9385f6e5f28";
-      dio.options.headers["secret_key"] = "XpM2EfFk7DKcyJzt";
+      dio.options.headers["api_key"] = "f23766ff28191110e9ed4bc5694ac794";
+      dio.options.headers["secret_key"] = "JjVQdB22rv517nRp";
       var response =
           await dio.post('https://portal-otp.smsmkt.com/api/otp-send', data: {
-        "project_key": "XcvVbGHhAi",
+        "project_key": "9fa7527498",
         "phone": _phoneController.text.replaceAll('-', '').trim(),
         "ref_code": "xxx123"
       });

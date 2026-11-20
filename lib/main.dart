@@ -31,10 +31,11 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   LineSDK.instance.setup('1660694688').then((_) {
     // print('LineSDK Prepared');
   });
-  WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
 

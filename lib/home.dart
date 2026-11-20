@@ -127,7 +127,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   _get_LmsCategory() async {
+    print('=======================================');
     var response = await dio.get('${bdeURL}/api/Lms/GetCategory');
+    print('${bdeURL}/api/Lms/GetCategory');
     setState(() {
       _lmsCategoryList.addAll(response.data['data']);
     });

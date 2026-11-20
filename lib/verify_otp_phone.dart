@@ -320,11 +320,11 @@ class _VerifyOTPPhonePageState extends State<VerifyOTPPhonePage> {
     var result = json.decode(value);
     Dio dio = Dio();
     dio.options.contentType = Headers.formUrlEncodedContentType;
-    dio.options.headers["api_key"] = "db88c29e14b65c9db353c9385f6e5f28";
-    dio.options.headers["secret_key"] = "XpM2EfFk7DKcyJzt";
+    dio.options.headers["api_key"] = "f23766ff28191110e9ed4bc5694ac794";
+    dio.options.headers["secret_key"] = "JjVQdB22rv517nRp";
     var response = await dio.post('https://portal-otp.smsmkt.com/api/otp-send',
         data: {
-          "project_key": "XcvVbGHhAi",
+          "project_key": "9fa7527498",
           "phone": result['phone'],
           "ref_code": "xxx123"
         });
@@ -344,8 +344,8 @@ class _VerifyOTPPhonePageState extends State<VerifyOTPPhonePage> {
     try {
       Dio dio = Dio();
       dio.options.contentType = Headers.formUrlEncodedContentType;
-      dio.options.headers["api_key"] = "db88c29e14b65c9db353c9385f6e5f28";
-      dio.options.headers["secret_key"] = "XpM2EfFk7DKcyJzt";
+      dio.options.headers["api_key"] = "f23766ff28191110e9ed4bc5694ac794";
+      dio.options.headers["secret_key"] = "JjVQdB22rv517nRp";
       var response = await dio
           .post('https://portal-otp.smsmkt.com/api/otp-validate', data: {
         "token": _token,

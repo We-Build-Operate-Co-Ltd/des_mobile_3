@@ -4,7 +4,7 @@ import GoogleMaps
 import Firebase
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterPluginRegistrant {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -15,7 +15,11 @@ import Firebase
     }
     GMSServices.provideAPIKey("AIzaSyD-pkE26l2sWEU_CrbDz6b2myMe5Ab7jJo")
     FirebaseApp.configure() //add this before the code below
-    GeneratedPluginRegistrant.register(with: self)
+    pluginRegistrant = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  func register(with registry: FlutterPluginRegistry) {
+    GeneratedPluginRegistrant.register(with: registry)
   }
 }
