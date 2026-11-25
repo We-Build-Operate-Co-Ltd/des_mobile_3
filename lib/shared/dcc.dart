@@ -5,18 +5,21 @@ import 'config.dart';
 import 'extension.dart';
 
 class DCCProvider {
-  static getImageProfile() async {
+  static Future<String> getImageProfile() async {
     try {
-      var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
-      var response = await Dio()
-          .get('$bdeURL/api/user/GetImageProfile/${profileMe['userid']}');
+      final profileMe = await ManageStorage.readObject('profileMe');
+      final userId = profileMe?['userid'];
+      if (userId == null || userId.toString().isEmpty) return '';
+      var response =
+          await Dio().get('$bdeURL/api/user/GetImageProfile/$userId');
 
-      return response.data ?? '';
+      return response.data is String ? response.data as String : '';
       // setState(() {
       //   _imageProfile = responseCenter.data;
       // });
     } catch (e) {
       logE('_getImageProfile');
+      return '';
     }
   }
 }

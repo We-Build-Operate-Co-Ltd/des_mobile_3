@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "DCC — ProfileMe (Bearer token only)",
+    "description": "Paste the full DCC app access_token in the local collection variable profileme_access_token. Run Keycloak userinfo first, then ProfileMe localhost. The same value is used for every request. The collection trims an optional Bearer prefix and checks the token format; Keycloak validates the token itself. Keep tokens out of exports and shared values.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Keycloak userinfo — ตรวจ token",
+      "request": {
+        "method": "GET",
+        "url": "https://sso.dcc.bde.go.th:8443/realms/dcc-portal/protocol/openid-connect/userinfo",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Keycloak accepts this access token', () => pm.response.to.have.status(200));",
+              "pm.test('Keycloak returns the authenticated subject', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.sub).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET ProfileMe — DCC API เดิม",
+      "request": {
+        "method": "GET",
+        "url": "https://dcc.bde.go.th/dcc-api/api/user/ProfileMe",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ProfileMe returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('ProfileMe has the profile fields the Flutter app consumes', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.errorMessage).to.eql(null);",
+              "  pm.expect(body.data).to.be.an('object');",
+              "  const textFields = ['firstnameTh', 'lastnameTh', 'email', 'phonenumber', 'idcard', 'dob', 'gender', 'uuid', 'jobName', 'lmsCat'];",
+              "  const numberFields = ['role', 'isVerify', 'isMember', 'isStaff', 'lmsUserId'];",
+              "  pm.expect(body.data).to.include.keys('userid', ...textFields, ...numberFields);",
+              "  pm.expect(Number.isInteger(body.data.userid), 'userid').to.eql(true);",
+              "  for (const field of textFields) {",
+              "    pm.expect(body.data[field] === null || typeof body.data[field] === 'string', field).to.eql(true);",
+              "  }",
+              "  for (const field of numberFields) {",
+              "    pm.expect(body.data[field] === null || Number.isInteger(body.data[field]), field).to.eql(true);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET ProfileMe — localhost",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8102/api/user/ProfileMe",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ProfileMe returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('ProfileMe has the profile fields the Flutter app consumes', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.errorMessage).to.eql(null);",
+              "  pm.expect(body.data).to.be.an('object');",
+              "  const textFields = ['firstnameTh', 'lastnameTh', 'email', 'phonenumber', 'idcard', 'dob', 'gender', 'uuid', 'jobName', 'lmsCat'];",
+              "  const numberFields = ['role', 'isVerify', 'isMember', 'isStaff', 'lmsUserId'];",
+              "  pm.expect(body.data).to.include.keys('userid', ...textFields, ...numberFields);",
+              "  pm.expect(Number.isInteger(body.data.userid), 'userid').to.eql(true);",
+              "  for (const field of textFields) {",
+              "    pm.expect(body.data[field] === null || typeof body.data[field] === 'string', field).to.eql(true);",
+              "  }",
+              "  for (const field of numberFields) {",
+              "    pm.expect(body.data[field] === null || Number.isInteger(body.data[field]), field).to.eql(true);",
+              "  }",
+              "});",
+              "pm.test('Booking notifications can use the phone alias', () => {",
+              "  const profile = pm.response.json().data;",
+              "  pm.expect(profile).to.have.property('phone');",
+              "  pm.expect(profile.phone).to.eql(profile.phonenumber);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "profileme_access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{profileme_access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const raw = pm.collectionVariables.get('profileme_access_token');",
+          "const token = typeof raw === 'string' ? raw.trim().replace(/^Bearer\\s+/i, '') : '';",
+          "if (!/^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(token)) {",
+          "  console.error('Paste the full access_token from the app into the collection variable profileme_access_token. The JWT must contain three parts separated by dots.');",
+          "  pm.execution.skipRequest();",
+          "} else {",
+          "  pm.variables.set('profileme_access_token', token);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

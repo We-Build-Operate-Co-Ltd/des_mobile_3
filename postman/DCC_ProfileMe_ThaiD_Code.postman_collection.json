@@ -1,0 +1,171 @@
+{
+  "info": {
+    "name": "DCC — ProfileMe ผ่าน ThaiD",
+    "description": "Start on localhost and open the returned authorizationUrl. After verifying your own account in ThaiD, paste the callback code and state into local collection variables. Send request 02 before another client uses the code. Keep the code and flowKey local. After step 02, use step 03 on the same host with the Postman cookie jar enabled and put your own 13-digit ID in thaid_idcard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "local_api",
+      "value": "http://localhost:8102",
+      "type": "string"
+    },
+    {
+      "key": "thaid_code",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "thaid_callback_state",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "thaid_expected_state",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "thaid_flow_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "thaid_idcard",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — เริ่มยืนยัน ThaiD",
+      "request": {
+        "method": "POST",
+        "url": "{{local_api}}/api/user/ProfileMe/ThaiD/start"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "for (const key of ['thaid_code', 'thaid_callback_state', 'thaid_expected_state', 'thaid_flow_key']) pm.collectionVariables.set(key, '');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ThaiD authorization flow started', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.collectionVariables.set('thaid_expected_state', body.data.state);",
+              "  pm.collectionVariables.set('thaid_flow_key', body.data.flowKey);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — โหลดโปรไฟล์ด้วยโค้ด ThaiD",
+      "request": {
+        "method": "POST",
+        "url": "{{local_api}}/api/user/ProfileMe/ThaiD",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{thaid_code}}\",\n  \"state\": \"{{thaid_callback_state}}\",\n  \"flowKey\": \"{{thaid_flow_key}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const state = pm.collectionVariables.get('thaid_callback_state');",
+              "if (!state || state !== pm.collectionVariables.get('thaid_expected_state') || !pm.collectionVariables.get('thaid_code') || !pm.collectionVariables.get('thaid_flow_key')) {",
+              "  console.error('Start ThaiD first and enter the code and state from its callback.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ThaiD returned a profile session cookie', () => pm.expect(pm.response.headers.get('Set-Cookie') || '').to.include('DccProfileSession='));",
+              "pm.test('ProfileMe returned HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('The profile matches the app contract', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.errorMessage).to.eql(null);",
+              "  pm.expect(body.data).to.include.keys('userid', 'firstnameTh', 'lastnameTh', 'isVerify', 'phonenumber', 'email');",
+              "  pm.expect(body.data.isVerify).to.eql(1);",
+              "});",
+              "for (const key of ['thaid_code', 'thaid_callback_state', 'thaid_expected_state', 'thaid_flow_key']) pm.collectionVariables.set(key, '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 — ProfileMe ด้วยเลขบัตรและ session",
+      "request": {
+        "method": "POST",
+        "url": "{{local_api}}/api/user/ProfileMe",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idcard\": \"{{thaid_idcard}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ProfileMe returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('The requested member profile is returned', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data).to.include.keys('userid', 'firstnameTh', 'lastnameTh', 'email', 'phonenumber', 'isVerify');",
+              "  pm.expect(body.data.idcard).to.eql(pm.variables.get('thaid_idcard'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

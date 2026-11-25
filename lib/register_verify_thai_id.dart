@@ -26,37 +26,28 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      setState(() {
-        _thiaDCode = prefs.getString('thaiDCode') ?? '';
-        if (_thiaDCode.isNotEmpty) {
-          _getToken();
-        }
-      });
-    });
     super.initState();
-    _getUserData();
+    _restoreRegistration();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  _getUserData() async {
-    var value = await ManageStorage.read('tempRegister') ?? '';
-    var result = json.decode(value);
-    print('====>> value : ${value.runtimeType}');
-    print(result.runtimeType);
-
-    setState(() {
-      _userData = result;
-
-      print('############# _userData ############');
-      print(' $_userData ');
-    });
+  Future<void> _restoreRegistration() async {
+    try {
+      final registration = await ManageStorage.readObject('tempRegister');
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      if (registration == null) {
+        Fluttertoast.showToast(
+            msg: 'ไม่พบข้อมูลสมัครสมาชิก กรุณากรอกข้อมูลใหม่');
+        Navigator.maybePop(context);
+        return;
+      }
+      _userData = registration;
+      _thiaDCode = prefs.getString('thaiDCode') ?? '';
+      if (_thiaDCode.isNotEmpty) await _getToken();
+    } catch (e) {
+      if (mounted)
+        Fluttertoast.showToast(msg: 'ไม่สามารถอ่านข้อมูลสมัครสมาชิกได้');
+    }
   }
 
   @override
@@ -135,7 +126,7 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
                                     height: 10,
                                   ),
                                   Text(
-                                    'ยืนยันตัวตน\nด้วยแอปพลิเคชัน ThaID',
+                                    'ยืนยันตัวตน\nด้วยแอปพลิเคชัน ThaID ',
                                     style: TextStyle(
                                         fontSize: 24,
                                         fontWeight: FontWeight.w500,
@@ -363,30 +354,14 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
       String encoded = base64Url.encode(utf8.encode(credentials));
 
       Dio dio = Dio();
-      // dio.options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-      // dio.options.headers["Authorization"] = "Basic $encoded";
-      // dio.options.contentType = 'application/x-www-form-urlencoded';
-      // dio.options.validateStatus = (status) => true;
-
-      var formData = FormData.fromMap({
-        "grant_type": "authorization_code",
-        "redirect_uri": "https://decms.dcc.bde.go.th/auth",
-        // "redirect_uri": 'https://dlapp.we-builds.com/dcc-thaid',
-        "code":
-            "ZGJlNWUzMmQtOWUxMS00NGVkLTk1ZjQtOTU0MzJlNjU4N2NjI2ZhYzFlMDg3LTJjOGMtNGNjYy05MDhlLWJmMDIzNTllNTg5ZA"
-      });
-
       var res = await dio.post(
         'https://imauth.bora.dopa.go.th/api/v2/oauth2/token/',
-        // data: formData,
-
         data: {
           "grant_type": "authorization_code",
           "redirect_uri": "https://decms.dcc.bde.go.th/auth",
           // "redirect_uri": 'https://dlapp.we-builds.com/dcc-thaid',
           "code": _thiaDCode
         },
-
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',
@@ -397,19 +372,20 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
           },
         ),
       );
-      print('-----_thiaDCode----> ${_thiaDCode}');
-      print('------res---->  ${res.statusCode}');
+      final token = res.data is Map ? res.data['id_token'] : null;
+      if (res.statusCode != 200 || token is! String || token.isEmpty) {
+        throw StateError('ThaiD token exchange failed');
+      }
 
-      Map<String, dynamic> idData = JwtDecoder.decode(res.data['id_token']);
-
-      print('idData : ${idData}');
+      final idData = JwtDecoder.decode(token);
+      if (!mounted) return;
 
       _userData['hasThaiD'] = true; // ยืนยัน thaiD. = true;
 
       // print(_userData['hasThaiD']);
       _userData['thaiID'] = {
         'pid': idData['pid'].toString(),
-        'name': '',
+        'name': idData['given_name'],
         'name_th': '',
         'birthdate': idData['birthdate'],
         'address': idData['address']['formatted'],
@@ -427,7 +403,7 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
       _userData['sex'] = idData['gender'];
       _userData['idcard'] = idData['pid'].toString();
 
-      _register();
+      await _register();
     } catch (e) {
       await prefs.remove('thaiDCode');
       await prefs.remove('thaiDState');
@@ -439,19 +415,20 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
     // 🔥 normalize ตรงนี้
     _userData['career'] = "${_userData['career']?.toString()}";
     _userData['provinceCode'] = "${_userData['provinceCode']?.toString()}";
-
     try {
       var response = await Dio().post(
         '$server/dcc-api/m/Register/create',
         data: _userData,
       );
-      setState(() {});
+      if (!mounted) return;
       if (response.statusCode == 200) {
         if (response.data['status'] == 'S') {
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (_, __, ___) => const VerifyCompletePage(),
+              pageBuilder: (_, __, ___) => VerifyCompletePage(
+                registration: Map<String, dynamic>.from(_userData),
+              ),
               transitionDuration: const Duration(milliseconds: 200),
               transitionsBuilder: (_, a, __, c) =>
                   FadeTransition(opacity: a, child: c),
@@ -466,8 +443,8 @@ class _RegisterVerifyThaiIDPageState extends State<RegisterVerifyThaiIDPage> {
         Fluttertoast.showToast(msg: 'เกิดข้อผิดพลาด');
       }
     } catch (e) {
-      logE(e);
-      setState(() {});
+      debugPrint('Registration failed: ${e.runtimeType}');
+      if (!mounted) return;
       Fluttertoast.showToast(msg: 'เกิดข้อผิดพลาด');
     }
   }

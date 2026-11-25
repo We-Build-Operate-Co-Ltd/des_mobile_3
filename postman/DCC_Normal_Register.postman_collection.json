@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "DCC \u2014 Normal Registration (_submitRegister)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Tests the normal registration flow in lib/register.dart. Send 01 and check the result before sending 02 manually. ThaiD verification happens in the app before Register/create."
+  },
+  "variable": [
+    {
+      "key": "server",
+      "value": "https://decms.dcc.bde.go.th",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "register_payload",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 \u2014 Check duplicate email",
+      "request": {
+        "method": "GET",
+        "url": "{{server}}/dcc-api/m/register/guest/duplicate/{{email}}/{{email}}",
+        "description": "Read-only check called by _submitRegister in register.dart. Enter the same email as in the form. The app treats the plain-text responses email and server as blocking."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Email check allows signup', () => pm.expect(['email', 'server']).not.to.include(pm.response.text().trim()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 \u2014 Register/create after ThaiD",
+      "request": {
+        "method": "POST",
+        "url": "{{server}}/dcc-api/m/Register/create",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{register_payload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Creates a member. Set register_payload to the exact JSON passed to Dio in RegisterVerifyThaiIDPage._register after a successful ThaiD callback in your test environment. This call tests the registration endpoint using the captured payload."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const raw = pm.variables.get('register_payload');",
+              "try {",
+              "  const body = JSON.parse(raw);",
+              "  if (!body || Array.isArray(body) || typeof body !== 'object' || !body.email || !body.password) throw new Error();",
+              "} catch (_) {",
+              "  pm.execution.skipRequest();",
+              "  console.error('Set register_payload to the captured registration JSON with email and password.');",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Register/create reports success', () => pm.expect(pm.response.json().status).to.eql('S'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

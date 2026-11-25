@@ -54,6 +54,17 @@ class ManageStorage {
     storage.delete(key: key);
   }
 
+  static Future<Map<String, dynamic>?> readObject(String key) async {
+    final String raw = await read(key);
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
   static readDynamic(String key) async {
     FlutterSecureStorage storage = const FlutterSecureStorage();
     var result = await storage.read(key: key) ?? '';

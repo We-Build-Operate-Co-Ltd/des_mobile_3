@@ -5,6 +5,7 @@ import 'package:des/models/mock_data.dart';
 import 'package:des/shared/config.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'shared/theme_data.dart';
@@ -264,8 +265,23 @@ class _ContactPageState extends State<ContactPage> {
 
   Widget _buildItem(dynamic model) {
     return GestureDetector(
-      onTap: () => launchUrl(Uri.parse('tel:${model['center_Tel']}'),
-          mode: LaunchMode.externalApplication),
+      onTap: () async {
+        final phone = model['center_Tel']?.toString().trim() ?? '';
+        if (phone.isEmpty) return;
+
+        try {
+          if (await launchUrl(Uri(scheme: 'tel', path: phone),
+              mode: LaunchMode.externalApplication)) {
+            return;
+          }
+        } on PlatformException {
+          // Some devices have no application that handles phone numbers.
+        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ไม่สามารถเปิดแอปโทรศัพท์ได้ เบอร์ติดต่อ $phone')),
+        );
+      },
       child: SizedBox(
         height: MyApp.fontKanit.value == FontKanit.small
             ? 45

@@ -496,13 +496,15 @@ class _MenuState extends State<Menu> {
     try {
       String os = Platform.operatingSystem;
       String os_device = os == 'ios' ? 'Ios' : 'Android';
-      var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
+      final profile = await ManageStorage.readObject('profileMe');
+      final email = profile?['email'];
+      if (email is! String || email.isEmpty) return;
       var criteria = {
-        'email': profileMe['email'],
+        'email': email,
         'category': 'admin',
         'platform': os_device,
       };
-      Dio().post(
+      await Dio().post(
         '$server/dcc-api/m/register/log/used/create',
         data: criteria,
       );

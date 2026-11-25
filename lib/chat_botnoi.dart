@@ -310,7 +310,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       String token = await ManageStorage.read('accessToken');
       String name = 'ศูนย์ดิจิทัลชุมชน';
       var shortToken = await _getShortToken(token);
-
+      
       print('----------> shortToken : ${shortToken}');
       if (shortToken == null || shortToken.isEmpty) {
         throw Exception('ไม่สามารถได้รับ token ได้');

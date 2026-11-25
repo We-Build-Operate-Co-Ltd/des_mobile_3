@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "DCC — ProfileMe Local Token Check",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set email, password, and client_secret in local variables. Send 01 then 02. Send 03 to check the same access token against Keycloak. Clear the saved token and credentials before exporting."
+  },
+  "variable": [
+    {
+      "key": "keycloak_issuer",
+      "value": "https://sso.dcc.bde.go.th:8443/realms/dcc-portal",
+      "type": "string"
+    },
+    {
+      "key": "local_api",
+      "value": "http://localhost:8102",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "dcc-mobile",
+      "type": "string"
+    },
+    {
+      "key": "client_secret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profileme_access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Keycloak token",
+      "request": {
+        "method": "POST",
+        "url": "{{keycloak_issuer}}/protocol/openid-connect/token",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('profileme_access_token');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Keycloak HTTP 200', () => pm.response.to.have.status(200));",
+              "let body;",
+              "try { body = pm.response.json(); } catch (_) {}",
+              "const token = body && body.access_token;",
+              "pm.test('access_token received', () => pm.expect(typeof token === 'string' && token.length > 0).to.eql(true));",
+              "if (pm.response.code === 200 && typeof token === 'string' && token.length > 0) {",
+              "  pm.collectionVariables.set('profileme_access_token', token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — ProfileMe (localhost)",
+      "request": {
+        "method": "GET",
+        "url": "{{local_api}}/api/user/ProfileMe",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const token = pm.collectionVariables.get('profileme_access_token');",
+              "if (!token) {",
+              "  console.error('Send 01 — Keycloak token successfully first.');",
+              "  pm.execution.skipRequest();",
+              "} else {",
+              "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Member profile returned', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data).to.be.an('object').with.property('userid');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 — Keycloak userinfo (diagnostic)",
+      "request": {
+        "method": "GET",
+        "url": "{{keycloak_issuer}}/protocol/openid-connect/userinfo",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const token = pm.collectionVariables.get('profileme_access_token');",
+              "if (!token) {",
+              "  console.error('Send 01 — Keycloak token successfully first.');",
+              "  pm.execution.skipRequest();",
+              "} else {",
+              "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Token resolves to a user', () => pm.expect(pm.response.json()).to.have.property('sub'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

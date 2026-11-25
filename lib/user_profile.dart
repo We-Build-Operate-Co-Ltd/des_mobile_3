@@ -32,7 +32,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   late String _imageProfile;
   late String _firstName;
   late String _lastName;
-  late bool _isVerify = false;
+  bool? _isVerify;
 
   @override
   void initState() {
@@ -240,7 +240,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                             ),
                           ),
                           SizedBox(height: 10),
-                          if (_isVerify)
+                          if (_isVerify == true)
                             Container(
                               alignment: Alignment.center,
                               width: MyApp.fontKanit.value == FontKanit.small
@@ -275,7 +275,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      if (!_isVerify) _buildVerifyYourIdentity(),
+                      if (_isVerify == false) _buildVerifyYourIdentity(),
                       const SizedBox(height: 30),
                       _buildRowAboutAccount(),
                       SizedBox(
@@ -624,19 +624,26 @@ class _UserProfilePageState extends State<UserProfilePage> {
   }
 
   void _getUser() async {
-    var profileMe = await ManageStorage.readDynamic('profileMe') ?? '';
+    final profileMe = await ManageStorage.readObject('profileMe');
+    if (!mounted) return;
+    final status = profileMe?['isVerify'];
     setState(() {
-      _firstName = profileMe['firstnameTh'];
-      _lastName = profileMe['lastnameTh'];
-      _isVerify = profileMe['isVerify'] == 1 ? true : false;
+      _firstName = profileMe?['firstnameTh']?.toString() ?? '';
+      _lastName = profileMe?['lastnameTh']?.toString() ?? '';
+      if (status == 1 || status == '1' || status == true) {
+        _isVerify = true;
+      } else if (status == 0 || status == '0' || status == false) {
+        _isVerify = false;
+      } else {
+        _isVerify = null;
+      }
     });
   }
 
   void _getImage() async {
-    var img = await DCCProvider.getImageProfile();
-    setState(() {
-      _imageProfile = img;
-    });
+    final img = await DCCProvider.getImageProfile();
+    if (!mounted) return;
+    setState(() => _imageProfile = img);
   }
 
   void _onLoading() async {

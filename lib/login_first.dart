@@ -1631,7 +1631,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
           dynamic responseUser = await _getUserProfile();
 
           if (responseUser?['message'] == 'code_not_found') {
-            // logWTF('create');
+            logWTF('create');
             var create = await _createUserProfile(responseProfileMe['data']);
             if (create == null) {
               return;

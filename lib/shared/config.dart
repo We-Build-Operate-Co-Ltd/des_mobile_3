@@ -1,11 +1,12 @@
-const version = '1.2.3';
-const versionNumber = 123;
+const version = '1.2.4';
+const versionNumber = 124;
 // const server = 'https://des.we-builds.com';
 
 const clientID = 'dcc-mobile';
 const clientSecret = 'TweWGTy31ptx0NzHUnXuPv4J0hP97lMH';
 
 const keycloakReaml = 'dcc-portal';
+const local = 'http://localhost:8102';
 const server = 'https://decms.dcc.bde.go.th';
 const serverPlatform = 'https://dcc.bde.go.th/dcc-api';
 const bdeURL = 'https://dcc.bde.go.th/dcc-api';
