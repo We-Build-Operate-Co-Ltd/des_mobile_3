@@ -596,7 +596,8 @@ class _RegisterLinkAccountPageState extends State<RegisterLinkAccountPage> {
       // get info
       if (token.isEmpty) return null;
       Response response = await Dio().get(
-        '$bdeURL/api/user/ProfileMe',
+        // '$bdeURL/api/user/ProfileMe',
+        '$server/dcc-api/m/profile/me',
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',

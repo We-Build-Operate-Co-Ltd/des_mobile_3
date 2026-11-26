@@ -10,6 +10,7 @@ import 'package:des/register_thaid.dart';
 import 'package:des/shared/apple_firebase.dart';
 import 'package:des/shared/extension.dart';
 import 'package:des/shared/line.dart';
+import 'package:des/shared/debug_access_token.dart';
 import 'package:des/shared/secure_storage.dart';
 import 'package:des/shared/theme_data.dart';
 import 'package:des/widget/input_decoration.dart';
@@ -1714,9 +1715,19 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
           responseType: ResponseType.json,
         ),
       );
+      print("#####################################");
+      print('response: ${response.data}');
+      print('username: ${username}');
+      print('password: ${password}');
+      print('client_id: ${clientID}');
+      print('client_secret: ${clientSecret}');
+      print('grant_type: password');
+      print("#####################################");
 
       if (response.statusCode == 200) {
-        return response.data['access_token'];
+        final token = response.data['access_token'];
+        debugPrintDccAccessToken(token);
+        return token;
       } else {
         logE(response.data);
         Fluttertoast.showToast(msg: response.data['error_description']);
@@ -1774,7 +1785,8 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
       // get info
       if (token.isEmpty) return null;
       Response response = await Dio().get(
-        '$bdeURL/api/user/ProfileMe',
+        // '$bdeURL/api/user/ProfileMe',
+        '$server/dcc-api/m/profile/me',
         options: Options(
           validateStatus: (_) => true,
           contentType: 'application/x-www-form-urlencoded',
@@ -2041,7 +2053,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
             '$server/dcc-api/m/v2/register/social/login',
             data: param,
           );
-          // logWTF(response.data);
+          logWTF(response.data);
           if (response.data['status'] != 'S') {
             setState(() => _loadingSubmit = false);
             return null;
@@ -2052,7 +2064,6 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
             username: response.data['objectData']['email'],
             password: response.data['objectData']['password'],
           );
-          // logWTF(accessToken);
 
           if (accessToken == 'invalid_grant') {
             logWTF('password fail');
@@ -2062,7 +2073,7 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
             return;
             // กรอกรหัสผ่าน
           }
-          // logWTF(response);
+          logWTF(response);
           logWTF('responseKeyCloak');
           dynamic responseKeyCloak = await _getUserInfoKeycloak(accessToken);
           logWTF('responseProfileMe');
@@ -2388,7 +2399,6 @@ class _LoginFirstPageState extends State<LoginFirstPage> {
             username: response.data['objectData']['email'],
             password: response.data['objectData']['password'],
           );
-          logWTF(accessToken);
 
           if (accessToken == 'invalid_grant') {
             logWTF('password fail');

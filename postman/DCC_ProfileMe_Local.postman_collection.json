@@ -2,7 +2,7 @@
   "info": {
     "name": "DCC — ProfileMe Local Token Check",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Set email, password, and client_secret in local variables. Send 01 then 02. Send 03 to check the same access token against Keycloak. Clear the saved token and credentials before exporting."
+    "description": "Use local Collection Variables for email, password, and the registered dcc-mobile client secret. Send 01 to request a fresh Keycloak access_token, then 02 to call GET /m/profile/me. The collection sends the original access_token without copying it through Flutter logs. Keep credentials and tokens out of exports and shared values."
   },
   "variable": [
     {
@@ -100,8 +100,9 @@
               "let body;",
               "try { body = pm.response.json(); } catch (_) {}",
               "const token = body && body.access_token;",
-              "pm.test('access_token received', () => pm.expect(typeof token === 'string' && token.length > 0).to.eql(true));",
-              "if (pm.response.code === 200 && typeof token === 'string' && token.length > 0) {",
+              "const complete = typeof token === 'string' && /^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(token);",
+              "pm.test('Received a complete Keycloak access token', () => pm.expect(complete).to.eql(true));",
+              "if (pm.response.code === 200 && complete) {",
               "  pm.collectionVariables.set('profileme_access_token', token);",
               "}"
             ]
@@ -113,7 +114,7 @@
       "name": "02 — ProfileMe (localhost)",
       "request": {
         "method": "GET",
-        "url": "{{local_api}}/api/user/ProfileMe",
+        "url": "{{local_api}}/m/profile/me",
         "auth": {
           "type": "noauth"
         }

@@ -366,7 +366,7 @@ class _MenuState extends State<Menu> {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
 
     return Container(
-      height: isIOS ? 45 + bottomPadding : 65 + bottomPadding,
+      height: isIOS ? 35 + bottomPadding : 55 + bottomPadding,
       // height: 65 + bottomPadding,
       decoration: BoxDecoration(
         gradient: LinearGradient(

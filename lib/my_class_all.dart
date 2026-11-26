@@ -313,7 +313,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
                                   children: [
                                     SizedBox(height: 20),
                                     Text(
-                                      'ค้นหาคอร์ส',
+                                      'ค้นหาคอร์ส ',
                                       textAlign: TextAlign.start,
                                       style: TextStyle(
                                         fontSize: 15,
@@ -1620,7 +1620,7 @@ class _MyClassAllPageState extends State<MyClassAllPage> {
                   image,
                   height: 50,
                   width: 50,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
               )
             : ClipRRect(

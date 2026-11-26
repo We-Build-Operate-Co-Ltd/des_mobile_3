@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:des/login_first.dart';
 import 'package:des/menu.dart';
 import 'package:des/shared/config.dart';
+import 'package:des/shared/debug_access_token.dart';
 import 'package:des/shared/secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,7 @@ class _VerifyCompletePageState extends State<VerifyCompletePage> {
         if (token is! String || token.isEmpty) {
           throw StateError('Missing access token');
         }
+        debugPrintDccAccessToken(token);
 
         final auth = Options(headers: {'Authorization': 'Bearer $token'});
         stage = 'Keycloak userinfo';
@@ -77,7 +79,8 @@ class _VerifyCompletePageState extends State<VerifyCompletePage> {
         );
         stage = 'ProfileMe';
         final response = await dio.get(
-          '$bdeURL/api/user/ProfileMe',
+          // '$bdeURL/api/user/ProfileMe',
+          '$server/dcc-api/m/profile/me',
           options: auth,
         );
         final body = response.data;
